@@ -1,47 +1,134 @@
-# Kashta Clean 🏕️
+# Kashta Clean
 
-**Leave it clean, clean up more, get rewarded.**
-An AI-verified clean check-out for campsites and beaches in Al Dhafra, Abu Dhabi.
+**Leave it clean. Clean up more. Get rewarded.**
 
-Tatweer Hackathon Edition 2, Track 1: Environment.
+An AI-verified clean check-out for campsites and beaches in Al Dhafra, Abu Dhabi. Visitors photograph their spot when they arrive and when they leave; AI finds every piece of litter, and a clean exit earns XP, league rank and partner rewards.
+
+*Kashta* (كشتة) is the Emirati word for a camping or outdoor trip.
+
+> Tatweer Hackathon Edition 2 · Track 1: Environment, "Protecting Al Dhafra's water and nature"
+
+**Live demo:** `https://YOUR-USERNAME.github.io/kashta-clean/` · **Video:** `ADD LINK` · **Testing record:** [TESTING.md](TESTING.md)
+
+---
 
 ## The problem
 
-Hundreds of thousands of people visit Al Dhafra every winter, many of them camping in the dunes or on the coast. Litter left behind harms desert wildlife and marine life: plastic is reported to cause about 1% of camel deaths in the UAE, and a 2024 Abu Dhabi study found plastic in juvenile sea turtles. Nobody can inspect every campsite by hand.
+Al Dhafra's dunes and coastline welcome huge numbers of winter visitors. Liwa International Festival at Tal Moreeb (11 December 2026 to early January 2027) combines motorsport, heritage and desert camping, and its previous edition was reported to draw more than 700,000 visitors. Every campsite and beach visit can leave litter behind, and nobody can inspect every site by hand.
 
-## What it does (working core)
+### What litter does to the animals we are protecting
 
-1. **Check in:** the visitor photographs their spot on arrival. GPS and time are recorded, and AI notes any litter that was already there.
-2. **Check out:** before leaving, they photograph the same spot. AI (Google Gemini vision) finds every visible litter item and draws a box around each one.
-3. **Confirm:** the visitor confirms or corrects the AI's count, which also measures AI accuracy.
-4. **Clean Exit Score:** 100 = clean exit verified and +10 points. Litter left = "clean up and scan again". If the check-out location is more than 150 m from the check-in, it is flagged for inspection.
-5. **Snap pollution:** report litter, dumping, oil sheens, abandoned fishing gear or injured wildlife anywhere with photo + GPS, and share it in one tap (+2 points).
-6. **My impact:** points, a partner voucher at 30 points (simulated), history, and **CSV export** of all data for proof.
+| Evidence | Source |
+|---|---|
+| Plastic kills about **1% of the UAE's ~390,000 dromedary camels**. Of 30,000 dead camels examined since 2008, **300 had guts packed with plastic**; the plastic masses ("polybezoars") weighed **3 to 64 kg**. Camels with stomachs full of plastic stop feeling hungry and starve. | Eriksen et al. (2021), *Journal of Arid Environments* 185, 104374 |
+| After the UAE banned single-use plastic bags, research reported a **sharp drop in camel deaths** from plastic ingestion. Less litter means less harm. | Reported by The National |
+| In Abu Dhabi, **all 55 live juvenile sea turtles studied passed plastic**, and **85% of necropsied turtles** had plastic in their gut. | Almusallami et al. (2024), *Marine Pollution Bulletin* 209, 117029 |
+| UAE authorities already treat litter seriously: camping requires permits, and Al Dhafra Municipality fines permit-condition breaches from **AED 3,000**. Dubai's winter camping permit carries an **AED 2,000 refundable deposit** linked to leaving the site clean. | Gulf News (2026; 2024) |
 
-## How to run it
+### Why our approach works
 
-It is a single `index.html` file with no build step.
+| Evidence | Source |
+|---|---|
+| Reminder signs at campsites cut litter by **59%** in a Norwegian national park; they worked as a reminder at the moment of leaving. Kashta Clean puts that reminder in the visitor's hand at check-out. | Selvaag & Evju (2025), *Journal of Outdoor Recreation and Tourism* 51, 100930 |
+| A meta-analysis of tourist pro-environmental interventions found **choice architecture** (changing the situation) far more effective than social-norm messages. | Greene, Demeter & Dolnicar (2023), *Journal of Travel Research* |
 
-1. Open the live link (GitHub Pages) on a phone. It must be HTTPS for the camera and GPS to work.
-2. Go to **Settings** and paste a free Gemini API key from https://aistudio.google.com (stored only on that phone).
-3. Use **Check-in/out**.
+---
 
-## Simulation notes
+## What it does
 
-- Site or permit IDs and the voucher code are **simulated**.
-- Testing can happen anywhere (a garden, a beach, a table with sand and litter). Al Dhafra locations are the intended deployment.
+| Feature | Status |
+|---|---|
+| **Check in:** photo, GPS and time; AI notes litter already at the spot | ✅ Working |
+| **Check out:** AI detects each litter item and draws a box around it | ✅ Working |
+| **Human confirmation:** visitor corrects the AI count with +/−, which also measures AI accuracy | ✅ Working |
+| **Clean Exit Score** (0 to 100) with animated ring; location must match check-in (150 m) | ✅ Working |
+| **XP:** clean exit +10, each pre-existing litter item cleaned +2, each report +2; daily streak | ✅ Working |
+| **League:** Duolingo-style weekly league with tiers (Sand, Palm, Falcon, Pearl), promotion and demotion zones | ✅ Working (other players simulated) |
+| **Rewards:** voucher wallet that unlocks at XP levels and reveals a partner code | ✅ Working (sample partners) |
+| **Snap pollution:** report litter, dumping, oil sheens, fishing gear, injured wildlife or habitat damage with photo and GPS, shared in one tap | ✅ Working |
+| **English and Arabic**, full right-to-left layout | ✅ Working |
+| **Accessibility:** dark mode, larger text, high contrast, simple mode, reduce motion | ✅ Working |
+| **Data export (CSV)** for proof: AI count vs confirmed count, scores, locations | ✅ Working |
 
-## Anti-cheating (built in)
+**Simulation notice:** site or permit IDs, league opponents and partner vouchers are simulated for the prototype. Testing took place outside Al Dhafra, as the hackathon rules allow.
 
-- Camera capture only, GPS and time stamped automatically.
-- Check-out must be near the check-in location.
-- Points only for a verified clean exit.
-- Planned: 4-direction photos, random spot-check audits, daily point caps.
+---
 
-## Next steps
+## How it works
 
-Inspector and operator dashboard (priority list, hotspot map, Zone Health Score), Arabic interface, partner vouchers with a real Al Dhafra business, and a pilot with a camp operator or Al Dhafra Municipality.
+```mermaid
+flowchart LR
+  A[Visitor phone<br/>Kashta Clean web app] -- photo resized to 1024px --> B[Cloudflare Worker<br/>key kept secret, rate limits]
+  B -- vision request --> C[Google Gemini<br/>litter detection + boxes]
+  C -- count + boxes --> B --> A
+  A -- GPS, time, score, XP --> D[(Phone storage)]
+  A -- report + location --> E[Authority's official channel<br/>via WhatsApp / share]
+```
 
-## Tech
+1. The app resizes the photo and sends it to our Cloudflare Worker.
+2. The Worker adds the secret API key and asks Google Gemini to find litter and return a bounding box for each item.
+3. The app draws the boxes, the visitor confirms the count, and the score, XP and location check are calculated on the phone.
 
-HTML + JavaScript, Google Gemini API (vision, object detection with bounding boxes), browser geolocation, localStorage.
+### Built-in anti-cheating
+
+- Camera capture with automatic GPS and time stamp (gallery upload exists only for testing and is labelled TEST).
+- Check-out must be within 150 m of check-in, or it is flagged for inspection.
+- XP only for a verified clean exit; human confirmation is recorded next to the AI count.
+
+### Security and cost controls
+
+- The API key is never in this repository or on users' phones; it lives in Cloudflare's secret store.
+- The Worker only accepts requests from our site, limits each phone to 30 scans per hour and the whole app to 200 per hour, and rejects oversized uploads.
+- The Gemini free tier and Cloudflare free plan stop at their limits rather than charging.
+
+---
+
+## Run it yourself
+
+1. Fork this repository and enable **GitHub Pages** (Settings → Pages → Deploy from branch → `main` / root).
+2. Create a free **Cloudflare Worker**, paste in [`worker.js`](worker.js), and add the variables `GEMINI_KEY` (secret, from [Google AI Studio](https://aistudio.google.com)) and `ALLOWED_ORIGIN` (your Pages address, e.g. `https://yourname.github.io`).
+3. In `index.html`, set `PROXY_URL` to your Worker address.
+4. Open the Pages link on a phone (HTTPS is required for the camera and GPS).
+
+No build step: the whole app is one `index.html` file.
+
+**Tech:** HTML, CSS, JavaScript · Google Gemini vision API (object detection with bounding boxes) · Cloudflare Workers · browser geolocation and local storage.
+
+---
+
+## Roadmap
+
+| Next | Why |
+|---|---|
+| **Inspector and operator dashboard:** check-outs ranked by risk (AI flags, location mismatch, reports, random 10% audits) | Sends inspectors only where they are needed |
+| **Al Dhafra hotspot map and Zone Health Score** | Shows municipalities which areas are getting worse |
+| **Shareable "I left the desert cleaner" card** | Lets visitors post their before/after and spreads the habit |
+| **Real shared league** (Worker + database) and **real partner vouchers** with Al Dhafra businesses | Turns the simulated parts into a live system |
+| **Guided 4-direction photos** and face blurring | Harder to cheat; protects privacy |
+| **Offline capture** with later upload | Weak signal in the desert |
+| **Pilot** with a Liwa camp operator or Al Dhafra Municipality, including a clean-exit link to permits and deposits | Real-world deployment |
+
+---
+
+## Sources
+
+1. Eriksen, M., Lusher, A., Nixon, M. & Wernery, U. (2021). The plight of camels eating plastic waste. *Journal of Arid Environments*, 185, 104374. https://doi.org/10.1016/j.jaridenv.2020.104374
+2. Science News (2020). Plastic waste forms huge, deadly masses in camel guts.
+3. The National. UAE single-use plastic bag ban and the drop in camel deaths from plastic ingestion.
+4. Almusallami, M. A. A. et al. (2024). Ingestion of marine debris in juvenile sea turtles in Abu Dhabi, United Arab Emirates. *Marine Pollution Bulletin*, 209, 117029. https://doi.org/10.1016/j.marpolbul.2024.117029
+5. Selvaag, S. K. & Evju, M. (2025). Assessing the effectiveness of signs to change littering behavior in a Norwegian national park. *Journal of Outdoor Recreation and Tourism*, 51, 100930. https://doi.org/10.1016/j.jort.2025.100930
+6. Greene, D., Demeter, C. & Dolnicar, S. (2023). The comparative effectiveness of interventions aimed at making tourists behave in more environmentally sustainable ways: a meta-analysis. *Journal of Travel Research*. https://doi.org/10.1177/00472875231183701
+7. Gulf News (3 January 2026). Al Dhafra Municipality warns against unauthorised camping and public space violations.
+8. Gulf News (2024). Camping season starts in Dubai: how to apply for a winter camping permit.
+9. Liwa International Festival, official site and event coverage (visitor figure as reported on social media).
+
+---
+
+## Team
+
+| Member | Role |
+|---|---|
+| ADD NAME | ADD ROLE |
+| ADD NAME | ADD ROLE |
+
+Built for Tatweer Hackathon Edition 2, Al Dhafra, December 2026.
