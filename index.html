@@ -1,398 +1,672 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14353B">
 <title>Kashta Clean</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --sand:#C8A165; --dark:#3B2F22; --light:#F6EFE3; --green:#2E7D4F; --red:#B23A2E; --amber:#C98A12; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--light); color:var(--dark); }
-  header { background:var(--dark); color:#fff; padding:14px 16px; }
-  header h1 { margin:0; font-size:20px; } header p { margin:2px 0 0; font-size:13px; color:var(--sand); }
-  nav { display:flex; background:#fff; border-bottom:1px solid #e3d6bf; position:sticky; top:0; z-index:5; }
-  nav button { flex:1; padding:12px 4px; border:0; background:none; font-size:14px; color:var(--dark); border-bottom:3px solid transparent; }
-  nav button.active { border-bottom-color:var(--sand); font-weight:700; }
-  main { max-width:560px; margin:0 auto; padding:16px; }
-  .card { background:#fff; border-radius:12px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  h2 { font-size:17px; margin:0 0 8px; }
-  .btn { display:block; width:100%; padding:14px; border:0; border-radius:10px; background:var(--dark); color:#fff; font-size:16px; margin-top:10px; cursor:pointer; }
-  .btn.sec { background:#fff; color:var(--dark); border:1.5px solid var(--dark); }
-  .btn:disabled { opacity:.5; }
-  label { font-size:13px; font-weight:600; display:block; margin-top:10px; }
-  input, select, textarea { width:100%; padding:10px; border:1px solid #d9cbb3; border-radius:8px; font-size:15px; margin-top:4px; }
-  canvas { width:100%; border-radius:10px; margin-top:10px; display:none; }
-  .muted { font-size:13px; color:#7a6a55; }
-  .score { font-size:40px; font-weight:800; text-align:center; margin:6px 0; }
-  .badge { text-align:center; padding:10px; border-radius:10px; color:#fff; font-weight:700; }
-  .ok { background:var(--green); } .warn { background:var(--amber); } .bad { background:var(--red); }
-  .row { display:flex; gap:8px; align-items:center; }
-  .row input { flex:1; }
-  .stat { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f0e6d6; font-size:14px; }
-  table { width:100%; border-collapse:collapse; font-size:12px; } td,th { padding:5px; border-bottom:1px solid #eee; text-align:left; }
-  .hidden { display:none; }
-  .spinner { text-align:center; padding:10px; font-size:14px; }
-  .pill { display:inline-block; background:var(--light); border-radius:20px; padding:3px 10px; font-size:12px; margin:2px; }
+:root{
+  --ink:#14353B; --ink2:#2B5158; --sand:#F4EBDD; --sand2:#E9DCC6; --card:#FFFFFF;
+  --sun:#F2994A; --sun2:#F7B267; --green:#2FB36D; --green2:#E3F6EC; --red:#E5534B; --red2:#FDECEA;
+  --amber:#F2B233; --amber2:#FFF4DA; --muted:#7C8B8D; --line:#EFE6D8; --gold:#F6C343; --silver:#C9D1D3; --bronze:#D9965B;
+  --r:20px; --shadow:0 6px 20px rgba(20,53,59,.08); --font:'Plus Jakarta Sans',system-ui,sans-serif;
+}
+html[lang="ar"]{ --font:'Tajawal',system-ui,sans-serif; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:var(--font);background:var(--sand);color:var(--ink);min-height:100vh;padding-bottom:92px}
+button{font-family:inherit}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:12px 16px;background:rgba(244,235,221,.92);backdrop-filter:blur(10px)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;flex:1}
+.logo .mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--sun),var(--sun2));display:grid;place-items:center;font-size:18px;box-shadow:0 4px 10px rgba(242,153,74,.35)}
+.chip{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:999px;padding:6px 10px;font-weight:800;font-size:14px;box-shadow:var(--shadow)}
+.lang{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}
+main{max-width:520px;margin:0 auto;padding:4px 16px 16px}
+.screen{display:none;animation:fadeUp .35s ease both}
+.screen.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes float{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(242,153,74,.5)}50%{box-shadow:0 0 0 12px rgba(242,153,74,0)}}
+@keyframes shimmer{from{background-position:-200px 0}to{background-position:200px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1{font-size:26px;margin:8px 0 4px;font-weight:800;letter-spacing:-.3px}
+h2{font-size:18px;margin:0 0 10px;font-weight:800}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(150deg,var(--ink),var(--ink2));color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset-inline-end:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(242,153,74,.45),transparent 70%)}
+.hero .sub{color:#BFD3D5}
+.steps{display:flex;gap:6px;margin:14px 0 4px;position:relative;z-index:1}
+.step{flex:1;text-align:center;font-size:12px;font-weight:700;color:#9FB8BB}
+.step .dot{width:30px;height:30px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:14px;transition:.3s}
+.step.done .dot{background:var(--green);color:#fff}
+.step.now .dot{background:var(--sun);color:#fff;animation:pulse 1.8s infinite}
+.step.done,.step.now{color:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border:0;border-radius:16px;background:var(--sun);color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #C9752E;transition:transform .08s,box-shadow .08s;position:relative;z-index:1}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #C9752E}
+.btn.dark{background:var(--ink);box-shadow:0 5px 0 #0A1F23}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--sand2);border:2px solid var(--sand2)}
+.btn.green{background:var(--green);box-shadow:0 5px 0 #1F8A51}
+.btn:disabled{opacity:.55}
+.input{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:14px;font-size:16px;font-family:inherit;background:#FFFCF7;color:var(--ink);outline:none;transition:border .2s}
+.input:focus{border-color:var(--sun)}
+label.l{display:block;font-size:13px;font-weight:700;margin:12px 0 6px;color:var(--ink2)}
+.photo{position:relative;margin-top:14px;border-radius:16px;overflow:hidden;display:none}
+.photo canvas{width:100%;display:block}
+.scan{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(242,153,74,.35),transparent);background-size:100% 40%;background-repeat:no-repeat;animation:scan 1.2s linear infinite;display:none}
+@keyframes scan{from{background-position:0 -40%}to{background-position:0 140%}}
+.loading{display:flex;align-items:center;gap:10px;justify-content:center;padding:14px;color:var(--ink2);font-weight:700}
+.spin{width:20px;height:20px;border:3px solid var(--sand2);border-top-color:var(--sun);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* result */
+.ringwrap{display:grid;place-items:center;margin:8px 0 6px;position:relative}
+.ring{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .bg{stroke:var(--line)} .ring .fg{stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1),stroke .3s}
+.ringnum{position:absolute;text-align:center}
+.ringnum b{font-size:40px;display:block;line-height:1}
+.ringnum span{font-size:12px;color:var(--muted);font-weight:700}
+.verdict{border-radius:14px;padding:12px 14px;font-weight:800;text-align:center;animation:pop .45s ease both}
+.v-ok{background:var(--green2);color:#1B7A47} .v-warn{background:var(--amber2);color:#8A5A00} .v-bad{background:var(--red2);color:#A12E27}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pill{background:var(--sand);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;animation:pop .3s ease both}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0 14px}
+.stepper button{width:46px;height:46px;border-radius:50%;border:2px solid var(--sand2);background:#fff;font-size:24px;font-weight:800;color:var(--ink);cursor:pointer}
+.stepper b{font-size:34px;min-width:50px;text-align:center}
+.small{font-size:13px;color:var(--muted)}
+.xpfloat{position:fixed;left:50%;top:40%;transform:translateX(-50%);font-size:30px;font-weight:800;color:var(--sun);pointer-events:none;z-index:50;animation:float 1.4s ease forwards}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+/* report */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;transition:transform .15s,border .15s,background .15s;color:var(--ink)}
+.tile .e{font-size:26px;display:block;margin-bottom:4px}
+.tile.sel{border-color:var(--sun);background:#FFF5EC;transform:scale(1.04)}
+/* league */
+.league-head{text-align:center;color:#fff;background:linear-gradient(160deg,#1E4A52,#14353B);border-radius:var(--r);padding:22px 16px 18px;margin-bottom:14px;position:relative;overflow:hidden}
+.shields{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
+.shield{width:44px;height:50px;display:grid;place-items:center;font-size:22px;clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%);background:rgba(255,255,255,.12);opacity:.5;transition:.3s}
+.shield.cur{width:60px;height:68px;font-size:30px;opacity:1;background:linear-gradient(160deg,var(--sun2),var(--sun));animation:pop .5s ease both}
+.league-head h2{margin:4px 0 2px;font-size:22px}
+.league-head p{margin:0;color:#BFD3D5;font-size:13px}
+.lb{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.lbrow{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);animation:fadeUp .4s ease both}
+.lbrow .rk{width:26px;text-align:center;font-weight:800;color:var(--muted)}
+.lbrow .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:16px;flex-shrink:0}
+.lbrow .nm{flex:1;font-weight:700}
+.lbrow .xp{font-weight:800;color:var(--ink2)}
+.lbrow.me{background:#FFF5EC}
+.lbrow.me .nm{color:var(--sun)}
+.zone{padding:7px 16px;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.zone.up{background:var(--green2);color:#1B7A47} .zone.down{background:var(--red2);color:#A12E27}
+.medal{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;font-weight:800}
+/* rewards */
+.xpbar{height:14px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.xpbar div{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--sun),var(--sun2));transition:width 1s ease}
+.ticket{display:flex;background:var(--card);border-radius:18px;margin-bottom:14px;box-shadow:var(--shadow);position:relative;overflow:hidden;animation:fadeUp .4s ease both}
+.ticket .stub{width:92px;display:grid;place-items:center;font-size:34px;background:linear-gradient(160deg,var(--sun2),var(--sun));color:#fff;position:relative}
+.ticket.locked .stub{background:linear-gradient(160deg,#B9C4C6,#8FA0A3)}
+.ticket .stub::after{content:"";position:absolute;inset-inline-end:-1px;top:8px;bottom:8px;border-inline-end:3px dashed rgba(255,255,255,.7)}
+.ticket::before,.ticket::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--sand);inset-inline-start:81px;z-index:2}
+.ticket::before{top:-11px} .ticket::after{bottom:-11px}
+.ticket .body{flex:1;padding:14px 14px 14px 18px}
+.ticket h3{margin:0 0 2px;font-size:16px}
+.ticket p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.ticket .tbtn{border:0;border-radius:12px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;background:var(--ink);color:#fff}
+.ticket.locked .tbtn{background:var(--line);color:var(--muted);cursor:default}
+.code{display:inline-block;font-family:ui-monospace,monospace;font-size:18px;font-weight:800;letter-spacing:3px;padding:8px 12px;border:2px dashed var(--sun);border-radius:10px;color:var(--sun);animation:pop .4s ease both}
+.lockmsg{font-size:12px;font-weight:700;color:var(--muted)}
+/* profile */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.stat b{font-size:24px;display:block} .stat span{font-size:12px;color:var(--muted);font-weight:700}
+details{background:var(--card);border-radius:var(--r);padding:14px 18px;box-shadow:var(--shadow);margin-top:14px}
+summary{font-weight:800;cursor:pointer}
+.seg{display:flex;background:var(--sand);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;border-radius:11px;padding:10px;font-weight:800;background:none;color:var(--ink2);cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:var(--shadow);color:var(--ink)}
+/* nav */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(20,53,59,.08)}
+nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;padding:4px 0}
+nav button .ic{width:44px;height:30px;border-radius:12px;display:grid;place-items:center;font-size:20px;transition:.25s}
+nav button.on{color:var(--ink)}
+nav button.on .ic{background:#FFEBD9;transform:translateY(-2px)}
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(20,53,59,.45);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.on{display:flex;animation:fadeUp .25s ease}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
-<header>
-  <h1>🏕️ Kashta Clean</h1>
-  <p>Leave it clean, clean up more, get rewarded. Protecting Al Dhafra's desert and coast.</p>
-</header>
-<nav>
-  <button data-tab="visit" class="active">Check-in/out</button>
-  <button data-tab="report">Report</button>
-  <button data-tab="impact">My impact</button>
-  <button data-tab="settings">Settings</button>
-</nav>
+<canvas id="confetti"></canvas>
+
+<div class="top">
+  <div class="logo"><div class="mark">🏕️</div><span data-t="app">Kashta Clean</span></div>
+  <div class="chip" title="streak">🔥 <span id="streakChip">0</span></div>
+  <div class="chip" title="XP">⭐ <span id="xpChip">0</span></div>
+  <button class="lang" id="langBtn">عربي</button>
+</div>
+
 <main>
+  <!-- HOME -->
+  <section class="screen on" id="s-home">
+    <div class="card hero">
+      <h1 id="heroTitle"></h1>
+      <p class="sub" id="heroSub"></p>
+      <div class="steps">
+        <div class="step" id="st1"><div class="dot">📍</div><span data-t="stepIn">Check in</span></div>
+        <div class="step" id="st2"><div class="dot">🏕️</div><span data-t="stepEnjoy">Enjoy</span></div>
+        <div class="step" id="st3"><div class="dot">✨</div><span data-t="stepOut">Leave clean</span></div>
+      </div>
+    </div>
 
-<!-- VISIT TAB -->
-<section id="tab-visit">
-  <div class="card" id="visitStatus"></div>
+    <div class="card" id="inCard">
+      <h2 data-t="checkinTitle">Arrived? Check in</h2>
+      <p class="small" data-t="checkinHint">Snap your spot. We note any litter that was already there.</p>
+      <label class="l" data-t="siteLabel">Site or permit ID (optional)</label>
+      <input class="input" id="siteId" placeholder="MOREEB-0142">
+      <div style="height:14px"></div>
+      <button class="btn" id="btnIn">📷 <span data-t="snapArrival">Snap arrival photo</span></button>
+      <div class="photo" id="phIn"><canvas id="cvIn"></canvas><div class="scan"></div></div>
+      <div id="inOut"></div>
+    </div>
 
-  <div class="card" id="checkinCard">
-    <h2>1. Check in</h2>
-    <p class="muted">Take a photo of your spot when you arrive. Location is recorded automatically.</p>
-    <label>Site or permit ID (optional, simulated)</label>
-    <input id="siteId" placeholder="e.g. MOREEB-0142">
-    <button class="btn" id="btnCheckin">📷 Take arrival photo</button>
-    <canvas id="cvIn"></canvas>
-    <div id="inResult"></div>
-  </div>
+    <div class="card hidden" id="outCard">
+      <h2 data-t="checkoutTitle">Leaving? Check out</h2>
+      <p class="small" data-t="checkoutHint">Snap the same spot. AI checks it's clean.</p>
+      <div style="height:6px"></div>
+      <button class="btn" id="btnOut">📷 <span data-t="snapDeparture">Snap departure photo</span></button>
+      <div class="photo" id="phOut"><canvas id="cvOut"></canvas><div class="scan"></div></div>
+      <div id="outRes"></div>
+    </div>
+  </section>
 
-  <div class="card hidden" id="checkoutCard">
-    <h2>2. Check out</h2>
-    <p class="muted">Before you leave, photograph the same spot. AI checks for litter.</p>
-    <button class="btn" id="btnCheckout">📷 Take departure photo</button>
-    <canvas id="cvOut"></canvas>
-    <div id="outResult"></div>
-  </div>
-</section>
+  <!-- REPORT -->
+  <section class="screen" id="s-report">
+    <h1 data-t="reportTitle">Spot a problem?</h1>
+    <p class="sub" data-t="reportSub">Report pollution anywhere in Al Dhafra. +2 XP per report.</p>
+    <div class="grid" id="repGrid"></div>
+    <div class="card" style="margin-top:14px">
+      <label class="l" style="margin-top:0" data-t="noteLabel">Add a note (optional)</label>
+      <input class="input" id="repNote">
+      <div style="height:14px"></div>
+      <button class="btn dark" id="btnRep">📷 <span data-t="snapReport">Snap and report</span></button>
+      <div class="photo" id="phRep"><canvas id="cvRep"></canvas></div>
+      <div id="repRes"></div>
+    </div>
+  </section>
 
-<!-- REPORT TAB -->
-<section id="tab-report" class="hidden">
-  <div class="card">
-    <h2>Snap pollution</h2>
-    <p class="muted">See litter, dumping, an oil sheen or injured wildlife anywhere? Report it with photo and location.</p>
-    <label>Type</label>
-    <select id="repType">
-      <option>Litter</option><option>Illegal dumping</option><option>Oil sheen / water pollution</option>
-      <option>Abandoned fishing gear</option><option>Injured or stranded wildlife</option><option>Damaged habitat</option><option>Other</option>
-    </select>
-    <label>Short note</label>
-    <textarea id="repNote" rows="2" placeholder="What did you see?"></textarea>
-    <button class="btn" id="btnReport">📷 Take photo and report</button>
-    <canvas id="cvRep"></canvas>
-    <div id="repResult"></div>
-  </div>
-</section>
+  <!-- LEAGUE -->
+  <section class="screen" id="s-league">
+    <div class="league-head">
+      <div class="shields" id="shields"></div>
+      <h2 id="leagueName"></h2>
+      <p id="leagueTime"></p>
+    </div>
+    <div class="lb" id="lb"></div>
+    <p class="small" style="text-align:center;margin-top:10px" data-t="leagueNote">Demo league: other players are simulated for the prototype.</p>
+  </section>
 
-<!-- IMPACT TAB -->
-<section id="tab-impact" class="hidden">
-  <div class="card">
-    <h2>My impact</h2>
-    <div class="score" id="pointsBig">0</div>
-    <p class="muted" style="text-align:center;margin-top:0">points</p>
-    <div id="voucher"></div>
-    <div class="stat"><span>Clean exits verified</span><b id="stClean">0</b></div>
-    <div class="stat"><span>Litter items found at check-out</span><b id="stItems">0</b></div>
-    <div class="stat"><span>Pollution reports</span><b id="stReports">0</b></div>
-  </div>
-  <div class="card">
-    <h2>History</h2>
-    <div id="history" class="muted">No visits yet.</div>
-    <button class="btn sec" id="btnExport">⬇️ Export data (CSV) for proof</button>
-    <button class="btn sec" id="btnClear">Clear all data</button>
-  </div>
-</section>
+  <!-- REWARDS -->
+  <section class="screen" id="s-rewards">
+    <h1 data-t="rewardsTitle">Rewards</h1>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-weight:800"><span data-t="nextReward">Next reward</span><span id="nextTxt"></span></div>
+      <div class="xpbar"><div id="xpFill" style="width:0"></div></div>
+      <p class="small" style="margin:0" data-t="earnHow">Earn XP: clean exit +10 · extra litter cleaned +2 each · report +2</p>
+    </div>
+    <div id="tickets"></div>
+    <p class="small" style="text-align:center" data-t="rewardsNote">Sample partner rewards for the prototype.</p>
+  </section>
 
-<!-- SETTINGS TAB -->
-<section id="tab-settings" class="hidden">
-  <div class="card">
-    <h2>AI settings</h2>
-    <p class="muted">Kashta Clean uses Google Gemini to count litter. Get a free API key at aistudio.google.com, then paste it here. It is stored only on this phone.</p>
-    <label>Gemini API key</label>
-    <input id="apiKey" type="password" placeholder="AIza...">
-    <label>Model</label>
-    <input id="model" value="gemini-2.5-flash">
-    <label>Max distance between check-in and check-out (metres)</label>
-    <input id="maxDist" type="number" value="150">
-    <label>Points needed for a voucher</label>
-    <input id="voucherPts" type="number" value="30">
-    <label>Voucher code shown (from your partner)</label>
-    <input id="voucherCode" value="KASHTA10">
-    <button class="btn" id="btnSave">Save</button>
-    <p class="muted" id="saveMsg"></p>
-  </div>
-  <div class="card">
-    <h2>About this prototype</h2>
-    <p class="muted">Hackathon MVP for Tatweer Hackathon Edition 2, Track 1. Permit IDs and vouchers are simulated. Data stays on this device unless you export it.</p>
-  </div>
-</section>
-
-<input type="file" accept="image/*" capture="environment" id="camera" class="hidden">
+  <!-- PROFILE -->
+  <section class="screen" id="s-profile">
+    <h1 id="hello"></h1>
+    <div class="stats">
+      <div class="stat"><b id="pClean">0</b><span data-t="statClean">Clean exits</span></div>
+      <div class="stat"><b id="pItems">0</b><span data-t="statCleaned">Extra litter cleaned</span></div>
+      <div class="stat"><b id="pReports">0</b><span data-t="statReports">Reports sent</span></div>
+      <div class="stat"><b id="pStreak">0</b><span data-t="statStreak">Day streak</span></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <label class="l" style="margin-top:0" data-t="nameLabel">Your name on the leaderboard</label>
+      <input class="input" id="nameIn">
+      <label class="l" data-t="langLabel">Language</label>
+      <div class="seg"><button data-lang="en">English</button><button data-lang="ar">العربية</button></div>
+    </div>
+    <details>
+      <summary data-t="advanced">Advanced settings</summary>
+      <label class="l" data-t="keyLabel">Gemini API key (optional if the app has a server key)</label>
+      <input class="input" id="keyIn" type="password" placeholder="AIza...">
+      <label class="l" data-t="modelLabel">AI model</label>
+      <input class="input" id="modelIn">
+      <label class="l" data-t="distLabel">Max check-in to check-out distance (m)</label>
+      <input class="input" id="distIn" type="number">
+      <div style="height:14px"></div>
+      <button class="btn dark" id="btnSave" data-t="save">Save</button>
+      <div style="height:12px"></div>
+      <button class="btn ghost" id="btnExport">⬇️ <span data-t="export">Export data (CSV)</span></button>
+      <div style="height:12px"></div>
+      <button class="btn ghost" id="btnReset" data-t="reset">Reset all data</button>
+    </details>
+  </section>
 </main>
 
+<nav id="nav">
+  <button data-s="home" class="on"><span class="ic">🏕️</span><span data-t="navHome">Kashta</span></button>
+  <button data-s="report"><span class="ic">📍</span><span data-t="navReport">Report</span></button>
+  <button data-s="league"><span class="ic">🏆</span><span data-t="navLeague">League</span></button>
+  <button data-s="rewards"><span class="ic">🎁</span><span data-t="navRewards">Rewards</span></button>
+  <button data-s="profile"><span class="ic">👤</span><span data-t="navProfile">Me</span></button>
+</nav>
+
+<div class="sheet-bg" id="welcome">
+  <div class="sheet">
+    <div style="font-size:44px;text-align:center">🏕️</div>
+    <h1 style="text-align:center" data-t="welcomeTitle">Welcome to Kashta Clean</h1>
+    <p class="sub" style="text-align:center" data-t="welcomeSub">Leave your spot clean, earn XP, climb the league and unlock rewards.</p>
+    <div class="seg" style="margin-bottom:12px"><button data-lang="en">English</button><button data-lang="ar">العربية</button></div>
+    <input class="input" id="welcomeName" data-tp="namePh" placeholder="Your name">
+    <div style="height:14px"></div>
+    <button class="btn" id="btnStart" data-t="start">Let's go</button>
+  </div>
+</div>
+
+<input type="file" accept="image/*" capture="environment" id="camera" class="hidden">
+
 <script>
-// ---------- storage ----------
+/* =====================================================================
+   SETUP: paste your Cloudflare Worker URL between the quotes below.
+   Never put an API key in this file.
+   ===================================================================== */
+const PROXY_URL = 'https://kashta-ai.muhammadrashid10567.workers.dev';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+
+/* ---------- translations ---------- */
+const T = {
+  en: {
+    app:'Kashta Clean', stepIn:'Check in', stepEnjoy:'Enjoy', stepOut:'Leave clean',
+    heroIdle:'Ready for your kashta?', heroIdleSub:'Check in when you arrive. Leave it clean, earn XP.',
+    heroActive:'Enjoy your kashta 🌙', heroActiveSub:'Checked in {time}. Check out before you leave.',
+    checkinTitle:'Arrived? Check in', checkinHint:"Snap your spot. We note any litter that was already there.",
+    siteLabel:'Site or permit ID (optional)', snapArrival:'Snap arrival photo',
+    checkoutTitle:'Leaving? Check out', checkoutHint:"Snap the same spot. AI checks it's clean.", snapDeparture:'Snap departure photo',
+    locating:'Getting location…', checking:'AI is scanning for litter…',
+    checkedIn:'Checked in! {n} item(s) were already here. Clean them too for bonus XP.',
+    aiFound:'AI found {n} item(s)', isCorrect:'Is the count right?', confirm:'Confirm',
+    scoreLabel:'Clean score', distance:'{d} m from check-in', noLoc:'Location unavailable',
+    vOk:'Clean exit verified! Thank you for protecting Al Dhafra.', vWarn:'Almost! Pick up the marked items and scan again.',
+    vBad:'Litter left behind. Clean up and scan again.', vFar:'Location doesn\'t match your check-in. Inspection needed.',
+    tryAgain:'Scan again', done:'Done', bonus:'+{n} XP bonus for cleaning litter you found',
+    reportTitle:'Spot a problem?', reportSub:'Report pollution anywhere in Al Dhafra. +2 XP per report.',
+    noteLabel:'Add a note (optional)', snapReport:'Snap and report', pickType:'Pick a type first',
+    repSaved:'Report saved! +2 XP', share:'Send report', shareHint:"Send it to the relevant authority's official channel.",
+    cat_litter:'Litter', cat_dump:'Dumping', cat_oil:'Oil / water', cat_gear:'Fishing gear', cat_wild:'Injured animal', cat_habitat:'Habitat damage',
+    leagueNote:'Demo league: other players are simulated for the prototype.', endsIn:'Ends in {d} days · Top 3 move up',
+    promo:'Promotion zone', demo:'Demotion zone', you:'You',
+    rewardsTitle:'Rewards', nextReward:'Next reward', earnHow:'Earn XP: clean exit +10 · extra litter cleaned +2 each · report +2',
+    rewardsNote:'Sample partner rewards for the prototype.', redeem:'Redeem', redeemed:'Show code', unlockAt:'Unlocks at {n} XP', allUnlocked:'All unlocked! 🎉',
+    hello:'Hi, {name} 👋', statClean:'Clean exits', statCleaned:'Extra litter cleaned', statReports:'Reports sent', statStreak:'Day streak',
+    nameLabel:'Your name on the leaderboard', langLabel:'Language', advanced:'Advanced settings',
+    keyLabel:'Gemini API key (optional if the app has a server key)', modelLabel:'AI model', distLabel:'Max check-in to check-out distance (m)',
+    save:'Save', saved:'Saved ✓', export:'Export data (CSV)', reset:'Reset all data', resetQ:'Delete all your visits, reports and XP on this phone?',
+    navHome:'Kashta', navReport:'Report', navLeague:'League', navRewards:'Rewards', navProfile:'Me',
+    welcomeTitle:'Welcome to Kashta Clean', welcomeSub:'Leave your spot clean, earn XP, climb the league and unlock rewards.',
+    namePh:'Your name', start:"Let's go", noAI:'AI is not set up yet. Add a key in Me → Advanced settings.', error:'Something went wrong: {e}',
+    leagues:['Sand League','Palm League','Falcon League','Pearl League']
+  },
+  ar: {
+    app:'كشتة نظيفة', stepIn:'تسجيل الوصول', stepEnjoy:'استمتع', stepOut:'غادر نظيفاً',
+    heroIdle:'جاهز لكشتتك؟', heroIdleSub:'سجّل وصولك عند الوصول. اترك المكان نظيفاً واكسب النقاط.',
+    heroActive:'استمتع بكشتتك 🌙', heroActiveSub:'سجّلت وصولك {time}. سجّل مغادرتك قبل أن تغادر.',
+    checkinTitle:'وصلت؟ سجّل وصولك', checkinHint:'صوّر مكانك. سنسجّل أي مخلفات كانت موجودة مسبقاً.',
+    siteLabel:'رقم الموقع أو التصريح (اختياري)', snapArrival:'صوّر مكان الوصول',
+    checkoutTitle:'ستغادر؟ سجّل مغادرتك', checkoutHint:'صوّر المكان نفسه. سيتحقق الذكاء الاصطناعي من نظافته.', snapDeparture:'صوّر مكان المغادرة',
+    locating:'جارٍ تحديد الموقع…', checking:'الذكاء الاصطناعي يبحث عن المخلفات…',
+    checkedIn:'تم تسجيل الوصول! كان هنا {n} من المخلفات. نظّفها أيضاً لتحصل على نقاط إضافية.',
+    aiFound:'وجد الذكاء الاصطناعي {n} من المخلفات', isCorrect:'هل العدد صحيح؟', confirm:'تأكيد',
+    scoreLabel:'درجة النظافة', distance:'على بعد {d} م من نقطة الوصول', noLoc:'الموقع غير متاح',
+    vOk:'تم التحقق من مغادرة نظيفة! شكراً لحمايتك الظفرة.', vWarn:'اقتربت! التقط المخلفات المحددة وصوّر مرة أخرى.',
+    vBad:'بقيت مخلفات. نظّف المكان وصوّر مرة أخرى.', vFar:'الموقع لا يطابق نقطة وصولك. يلزم التفتيش.',
+    tryAgain:'صوّر مرة أخرى', done:'تم', bonus:'+{n} نقطة إضافية لتنظيف مخلفات وجدتها',
+    reportTitle:'رأيت مشكلة؟', reportSub:'بلّغ عن التلوث في أي مكان في الظفرة. +2 نقطة لكل بلاغ.',
+    noteLabel:'أضف ملاحظة (اختياري)', snapReport:'صوّر وبلّغ', pickType:'اختر النوع أولاً',
+    repSaved:'تم حفظ البلاغ! +2 نقطة', share:'أرسل البلاغ', shareHint:'أرسله إلى القناة الرسمية للجهة المختصة.',
+    cat_litter:'مخلفات', cat_dump:'رمي نفايات', cat_oil:'نفط / مياه', cat_gear:'معدات صيد', cat_wild:'حيوان مصاب', cat_habitat:'ضرر بالموائل',
+    leagueNote:'دوري تجريبي: اللاعبون الآخرون محاكاة للنموذج الأولي.', endsIn:'ينتهي خلال {d} أيام · أعلى 3 يصعدون',
+    promo:'منطقة الصعود', demo:'منطقة الهبوط', you:'أنت',
+    rewardsTitle:'المكافآت', nextReward:'المكافأة التالية', earnHow:'اكسب النقاط: مغادرة نظيفة +10 · كل مخلفات إضافية تنظفها +2 · بلاغ +2',
+    rewardsNote:'مكافآت شركاء تجريبية للنموذج الأولي.', redeem:'استبدل', redeemed:'اعرض الرمز', unlockAt:'تُفتح عند {n} نقطة', allUnlocked:'فُتحت جميعها! 🎉',
+    hello:'أهلاً، {name} 👋', statClean:'مغادرات نظيفة', statCleaned:'مخلفات إضافية نظّفتها', statReports:'بلاغات مرسلة', statStreak:'أيام متتالية',
+    nameLabel:'اسمك في لوحة المتصدرين', langLabel:'اللغة', advanced:'إعدادات متقدمة',
+    keyLabel:'مفتاح Gemini API (اختياري إذا كان للتطبيق مفتاح على الخادم)', modelLabel:'نموذج الذكاء الاصطناعي', distLabel:'أقصى مسافة بين الوصول والمغادرة (م)',
+    save:'حفظ', saved:'تم الحفظ ✓', export:'تصدير البيانات (CSV)', reset:'حذف جميع البيانات', resetQ:'حذف جميع زياراتك وبلاغاتك ونقاطك على هذا الهاتف؟',
+    navHome:'كشتة', navReport:'بلاغ', navLeague:'الدوري', navRewards:'المكافآت', navProfile:'أنا',
+    welcomeTitle:'أهلاً بك في كشتة نظيفة', welcomeSub:'اترك مكانك نظيفاً، اكسب النقاط، تقدّم في الدوري وافتح المكافآت.',
+    namePh:'اسمك', start:'لنبدأ', noAI:'الذكاء الاصطناعي غير مُعدّ بعد. أضف مفتاحاً من أنا ← إعدادات متقدمة.', error:'حدث خطأ: {e}',
+    leagues:['دوري الرمال','دوري النخيل','دوري الصقور','دوري اللؤلؤ']
+  }
+};
+
+/* ---------- storage + state ---------- */
 const S = {
   get(k, d) { try { const v = localStorage.getItem('kc_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('kc_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-let state = { current: S.get('current', null), visits: S.get('visits', []), reports: S.get('reports', []), points: S.get('points', 0) };
-function save() { S.set('current', state.current); S.set('visits', state.visits); S.set('reports', state.reports); S.set('points', state.points); }
-const cfg = () => ({
-  key: S.get('apiKey', ''), model: S.get('model', 'gemini-2.5-flash'),
-  maxDist: +S.get('maxDist', 150), voucherPts: +S.get('voucherPts', 30), voucherCode: S.get('voucherCode', 'KASHTA10')
-});
+let st = {
+  current: S.get('current', null), visits: S.get('visits', []), reports: S.get('reports', []),
+  xp: S.get('xp', S.get('points', 0)), name: S.get('name', ''), lang: S.get('lang', 'en'),
+  redeemed: S.get('redeemed', []), days: S.get('days', [])
+};
+function save() { ['current','visits','reports','xp','name','lang','redeemed','days'].forEach(k => S.set(k, st[k])); }
+const cfg = () => ({ key: S.get('apiKey', ''), model: S.get('model', DEFAULT_MODEL), maxDist: +S.get('maxDist', 150) });
 
-// ---------- tabs ----------
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
-  ['visit', 'report', 'impact', 'settings'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
-  if (b.dataset.tab === 'impact') renderImpact();
-});
+/* one-time setup link: .../#key=YOUR_KEY */
+(function () {
+  const m = location.hash.match(/key=([^&]+)/);
+  if (m) { S.set('apiKey', decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + location.search); }
+})();
 
-// ---------- helpers ----------
+/* ---------- i18n ---------- */
 const $ = id => document.getElementById(id);
-function takePhoto() {
-  return new Promise(resolve => {
-    const cam = $('camera'); cam.value = '';
-    cam.onchange = () => resolve(cam.files[0] || null);
-    cam.click();
-  });
+function t(k, v = {}) { let s = (T[st.lang] && T[st.lang][k]) ?? T.en[k] ?? k; if (typeof s === 'string') Object.keys(v).forEach(x => s = s.replace('{' + x + '}', v[x])); return s; }
+function applyLang() {
+  document.documentElement.lang = st.lang; document.documentElement.dir = st.lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(el => el.placeholder = t(el.dataset.tp));
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === st.lang));
+  $('langBtn').textContent = st.lang === 'ar' ? 'EN' : 'عربي';
+  renderAll();
 }
+function setLang(l) { st.lang = l; save(); applyLang(); }
+$('langBtn').onclick = () => setLang(st.lang === 'ar' ? 'en' : 'ar');
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+
+/* ---------- navigation ---------- */
+function go(s) {
+  document.querySelectorAll('.screen').forEach(x => x.classList.toggle('on', x.id === 's-' + s));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  window.scrollTo({ top: 0 }); renderAll();
+}
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.s));
+
+/* ---------- helpers ---------- */
+function takePhoto() { return new Promise(r => { const c = $('camera'); c.value = ''; c.onchange = () => r(c.files[0] || null); c.click(); }); }
 function getLocation() {
-  return new Promise(resolve => {
-    if (!navigator.geolocation) return resolve(null);
-    navigator.geolocation.getCurrentPosition(
-      p => resolve({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy) }),
-      () => resolve(null), { enableHighAccuracy: true, timeout: 10000 });
+  return new Promise(r => {
+    if (!navigator.geolocation) return r(null);
+    navigator.geolocation.getCurrentPosition(p => r({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy) }),
+      () => r(null), { enableHighAccuracy: true, timeout: 10000 });
   });
 }
 function distM(a, b) {
   if (!a || !b) return null;
-  const R = 6371000, r = x => x * Math.PI / 180;
-  const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+  const R = 6371000, rad = x => x * Math.PI / 180, dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return Math.round(2 * R * Math.asin(Math.sqrt(h)));
 }
-// load + resize image to max 1024px, draw onto canvas, return base64 jpeg
 function loadToCanvas(file, canvas) {
-  return new Promise((resolve, reject) => {
+  return new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
-      canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+      const sc = Math.min(1, 1024 / Math.max(img.width, img.height));
+      canvas.width = Math.round(img.width * sc); canvas.height = Math.round(img.height * sc);
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.style.display = 'block';
-      resolve(canvas.toDataURL('image/jpeg', 0.85).split(',')[1]);
+      canvas.parentElement.style.display = 'block';
+      res(canvas.toDataURL('image/jpeg', 0.85).split(',')[1]);
     };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
+    img.onerror = rej; img.src = URL.createObjectURL(file);
   });
 }
 function drawBoxes(canvas, items) {
-  const ctx = canvas.getContext('2d');
-  ctx.lineWidth = Math.max(3, canvas.width / 200);
-  ctx.font = `${Math.max(14, canvas.width / 45)}px system-ui`;
-  items.forEach(it => {
+  const ctx = canvas.getContext('2d'); ctx.lineWidth = Math.max(3, canvas.width / 220);
+  ctx.font = `700 ${Math.max(13, canvas.width / 48)}px system-ui`;
+  items.forEach((it, i) => setTimeout(() => {
     if (!Array.isArray(it.box_2d) || it.box_2d.length !== 4) return;
     const [y0, x0, y1, x1] = it.box_2d.map(v => v / 1000);
     const x = x0 * canvas.width, y = y0 * canvas.height, w = (x1 - x0) * canvas.width, h = (y1 - y0) * canvas.height;
-    ctx.strokeStyle = '#ff3b30'; ctx.strokeRect(x, y, w, h);
-    const label = it.label || 'litter';
-    const tw = ctx.measureText(label).width + 8;
-    ctx.fillStyle = '#ff3b30'; ctx.fillRect(x, Math.max(0, y - 22), tw, 22);
-    ctx.fillStyle = '#fff'; ctx.fillText(label, x + 4, Math.max(16, y - 6));
-  });
+    ctx.strokeStyle = '#E5534B'; ctx.strokeRect(x, y, w, h);
+    const label = it.label || 'litter', tw = ctx.measureText(label).width + 10;
+    ctx.fillStyle = '#E5534B'; ctx.fillRect(x, Math.max(0, y - 22), tw, 22);
+    ctx.fillStyle = '#fff'; ctx.fillText(label, x + 5, Math.max(16, y - 6));
+  }, 120 * i));
+}
+function scanning(id, on) { const s = document.querySelector('#' + id + ' .scan'); if (s) s.style.display = on ? 'block' : 'none'; }
+function loading(msg) { return `<div class="loading"><div class="spin"></div>${msg}</div>`; }
+function floatXP(n) { const d = document.createElement('div'); d.className = 'xpfloat'; d.textContent = '+' + n + ' XP'; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
+function addXP(n) { if (n <= 0) return; st.xp += n; const today = new Date().toDateString(); if (!st.days.includes(today)) st.days.push(today); save(); floatXP(n); renderTop(); }
+function streak() {
+  let n = 0; const d = new Date();
+  for (;;) { if (st.days.includes(d.toDateString())) { n++; d.setDate(d.getDate() - 1); } else break; }
+  return n;
+}
+function countUp(el, to, ms = 900) { const t0 = performance.now(); const f = now => { const p = Math.min(1, (now - t0) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+
+/* confetti */
+function confetti() {
+  const c = $('confetti'), ctx = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#F2994A', '#2FB36D', '#F6C343', '#14353B', '#E5534B'];
+  const P = Array.from({ length: 120 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, r: 4 + Math.random() * 5, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 }));
+  let frames = 0;
+  (function loop() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .05; p.a += .1; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.6); ctx.restore(); });
+    if (++frames < 160) requestAnimationFrame(loop); else ctx.clearRect(0, 0, c.width, c.height);
+  })();
 }
 
-// ---------- AI ----------
+/* ---------- AI ---------- */
 const PROMPT = `You are checking whether an outdoor campsite or beach spot has been left clean.
 Find every visible piece of LITTER in this photo: human-made waste such as plastic bottles, cans, wrappers, bags, cups, food packaging, cigarette butts, bottle caps, paper, tissues, foil, broken glass, charcoal bags, fishing line or nets.
 Do NOT count: sand, rocks, plants, shells, natural debris, or items clearly still in use (tents, chairs, coolers, rugs, vehicles, bags being carried).
-Return JSON only: {"count": <integer>, "items": [{"label": "<short name>", "box_2d": [ymin, xmin, ymax, xmax]}], "notes": "<one short sentence>"}
+Return JSON only: {"count": <integer>, "items": [{"label": "<short English name>", "box_2d": [ymin, xmin, ymax, xmax]}]}
 Coordinates are normalized 0-1000. If there is no litter, return count 0 and an empty items list.`;
-
-// Paste your Cloudflare Worker URL here (no key in this file!). Leave empty to use a key from Settings instead.
-const PROXY_URL = 'https://kashta-ai.muhammadrashid10567.workers.dev';
 
 async function analyse(b64) {
   const c = cfg();
-  const body = {
-    contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
-    generationConfig: { responseMimeType: 'application/json', temperature: 0 }
-  };
+  const body = { contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0 } };
   let res;
-  if (c.key) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`;
-    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  } else if (PROXY_URL) {
-    res = await fetch(PROXY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: c.model, body }) });
-  } else {
-    throw new Error('AI is not set up yet. Add a Gemini API key in Settings.');
-  }
+  if (c.key) res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  else if (PROXY_URL) res = await fetch(PROXY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: c.model, body }) });
+  else throw new Error(t('noAI'));
   const data = await res.json();
   if (!res.ok) throw new Error(data.error ? data.error.message : 'AI request failed');
   const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '{}';
   const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
   const items = Array.isArray(parsed.items) ? parsed.items : [];
-  return { count: Number.isInteger(parsed.count) ? parsed.count : items.length, items, notes: parsed.notes || '' };
+  return { count: Number.isInteger(parsed.count) ? parsed.count : items.length, items };
 }
 
-// ---------- scoring ----------
-function scoreFor(count) { return Math.max(0, 100 - count * 20); }
-function verdict(score, distOk) {
-  if (!distOk) return { cls: 'warn', text: '⚠️ Location does not match check-in. Inspection needed.' };
-  if (score >= 100) return { cls: 'ok', text: '✅ Clean exit verified. Thank you for protecting Al Dhafra!' };
-  if (score >= 60) return { cls: 'warn', text: '🟡 Almost clean. Pick up the marked items and scan again.' };
-  return { cls: 'bad', text: '🔴 Litter left behind. Please clean up and scan again (inspection needed).' };
+/* ---------- home ---------- */
+function renderHome() {
+  const a = !!st.current;
+  $('heroTitle').textContent = a ? t('heroActive') : t('heroIdle');
+  $('heroSub').textContent = a ? t('heroActiveSub', { time: new Date(st.current.inTime).toLocaleTimeString(st.lang === 'ar' ? 'ar-AE' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) }) : t('heroIdleSub');
+  $('st1').className = 'step ' + (a ? 'done' : 'now'); $('st2').className = 'step ' + (a ? 'now' : ''); $('st3').className = 'step';
+  $('inCard').classList.toggle('hidden', a); $('outCard').classList.toggle('hidden', !a);
 }
 
-// ---------- visit status ----------
-function renderStatus() {
-  const el = $('visitStatus');
-  if (state.current) {
-    const t = new Date(state.current.inTime);
-    el.innerHTML = `<b>Checked in</b> ${state.current.siteId ? 'at ' + state.current.siteId : ''} since ${t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.<br><span class="muted">${state.current.inLoc ? 'Location saved (±' + state.current.inLoc.acc + ' m).' : 'Location not available.'} Arrival photo: ${state.current.inCount} litter item(s) already there.</span>`;
-    $('checkinCard').classList.add('hidden'); $('checkoutCard').classList.remove('hidden');
-  } else {
-    el.innerHTML = `<b>Not checked in.</b> <span class="muted">Start by photographing your spot when you arrive.</span>`;
-    $('checkinCard').classList.remove('hidden'); $('checkoutCard').classList.add('hidden');
-  }
-}
-
-// ---------- check in ----------
-$('btnCheckin').onclick = async () => {
-  const file = await takePhoto(); if (!file) return;
-  const out = $('inResult'); out.innerHTML = '<div class="spinner">📍 Getting location and checking photo…</div>';
+$('btnIn').onclick = async () => {
+  const f = await takePhoto(); if (!f) return;
+  const out = $('inOut'); out.innerHTML = loading(t('checking'));
   try {
-    const [b64, loc] = await Promise.all([loadToCanvas(file, $('cvIn')), getLocation()]);
-    let ai = { count: 0, items: [] };
-    try { ai = await analyse(b64); drawBoxes($('cvIn'), ai.items); } catch (e) { out.innerHTML = `<p class="muted">AI check skipped: ${e.message}</p>`; }
-    state.current = { siteId: $('siteId').value.trim(), inTime: Date.now(), inLoc: loc, inCount: ai.count };
-    save(); renderStatus();
-    out.innerHTML = `<p class="muted">Checked in. ${ai.count} litter item(s) were already at this spot (not your fault). Enjoy your kashta!</p>`;
-  } catch (e) { out.innerHTML = `<p class="muted">Error: ${e.message}</p>`; }
+    const b64 = await loadToCanvas(f, $('cvIn')); scanning('phIn', true);
+    const [loc, ai] = await Promise.all([getLocation(), analyse(b64).catch(e => ({ count: 0, items: [], err: e.message }))]);
+    scanning('phIn', false); drawBoxes($('cvIn'), ai.items);
+    st.current = { siteId: $('siteId').value.trim(), inTime: Date.now(), inLoc: loc, inCount: ai.count }; save();
+    out.innerHTML = `<p class="small" style="margin-top:12px">${ai.err ? '⚠️ ' + ai.err : t('checkedIn', { n: ai.count })}</p>`;
+    setTimeout(() => { $('phIn').style.display = 'none'; out.innerHTML = ''; renderHome(); }, 2600);
+  } catch (e) { scanning('phIn', false); out.innerHTML = `<p class="small">${t('error', { e: e.message })}</p>`; }
 };
 
-// ---------- check out ----------
-$('btnCheckout').onclick = async () => {
-  const file = await takePhoto(); if (!file) return;
-  const out = $('outResult'); out.innerHTML = '<div class="spinner">🔍 AI is checking for litter…</div>';
+$('btnOut').onclick = async () => {
+  const f = await takePhoto(); if (!f) return;
+  const out = $('outRes'); out.innerHTML = loading(t('checking'));
   try {
-    const [b64, loc] = await Promise.all([loadToCanvas(file, $('cvOut')), getLocation()]);
-    const ai = await analyse(b64);
-    drawBoxes($('cvOut'), ai.items);
-    const d = distM(state.current.inLoc, loc);
-    const distOk = d === null || d <= cfg().maxDist;
-    const labels = ai.items.map(i => `<span class="pill">${i.label || 'litter'}</span>`).join('') || '<span class="muted">none</span>';
+    const b64 = await loadToCanvas(f, $('cvOut')); scanning('phOut', true);
+    const [loc, ai] = await Promise.all([getLocation(), analyse(b64)]);
+    scanning('phOut', false); drawBoxes($('cvOut'), ai.items);
+    const d = distM(st.current.inLoc, loc), distOk = d === null || d <= cfg().maxDist;
+    let n = ai.count;
     out.innerHTML = `
-      <p><b>AI found ${ai.count} litter item(s):</b><br>${labels}</p>
-      <p class="muted">${ai.notes}</p>
-      <label>Is this count correct? Fix it if needed:</label>
-      <div class="row"><input id="confirmCount" type="number" min="0" value="${ai.count}"><button class="btn" style="width:auto;margin:4px 0 0" id="btnConfirm">Confirm</button></div>
-      <p class="muted">${d === null ? 'Location not available.' : 'Distance from check-in: ' + d + ' m.'}</p>`;
-    $('btnConfirm').onclick = () => finishCheckout(ai, loc, d, distOk);
-  } catch (e) { out.innerHTML = `<p class="muted">Error: ${e.message}</p>`; }
+      <h2 style="margin-top:16px">${t('aiFound', { n: ai.count })}</h2>
+      <div class="pills">${ai.items.map((i, k) => `<span class="pill" style="animation-delay:${k * 60}ms">${i.label || 'litter'}</span>`).join('')}</div>
+      <p class="small" style="text-align:center;margin-bottom:0">${t('isCorrect')}</p>
+      <div class="stepper"><button id="mn">−</button><b id="cnt">${n}</b><button id="pl">+</button></div>
+      <p class="small" style="text-align:center">📍 ${d === null ? t('noLoc') : t('distance', { d })}</p>
+      <button class="btn green" id="btnConf">✓ ${t('confirm')}</button>`;
+    $('mn').onclick = () => { n = Math.max(0, n - 1); $('cnt').textContent = n; };
+    $('pl').onclick = () => { n++; $('cnt').textContent = n; };
+    $('btnConf').onclick = () => finish(ai, loc, d, distOk, n);
+  } catch (e) { scanning('phOut', false); out.innerHTML = `<p class="small">${t('error', { e: e.message })}</p>`; }
 };
 
-function finishCheckout(ai, loc, d, distOk) {
-  const confirmed = Math.max(0, parseInt($('confirmCount').value || '0', 10));
-  const score = scoreFor(confirmed);
-  const v = verdict(score, distOk);
-  const clean = score >= 100 && distOk;
-  const earned = clean ? 10 : 0;
-  state.points += earned;
-  state.visits.unshift({
-    siteId: state.current.siteId, inTime: state.current.inTime, outTime: Date.now(),
-    inLat: state.current.inLoc?.lat ?? '', inLng: state.current.inLoc?.lng ?? '', outLat: loc?.lat ?? '', outLng: loc?.lng ?? '',
-    distanceM: d ?? '', arrivalItems: state.current.inCount, aiCount: ai.count, confirmedCount: confirmed,
-    score, clean, points: earned
-  });
-  if (clean) state.current = null;
-  save();
-  $('outResult').innerHTML = `
-    <div class="score">${score}</div><p class="muted" style="text-align:center;margin-top:0">Clean Exit Score</p>
-    <div class="badge ${v.cls}">${v.text}</div>
-    <p style="text-align:center">${earned ? '+' + earned + ' points 🎉' : 'No points yet: clean up and scan again.'}</p>
-    ${clean ? '<button class="btn sec" onclick="location.reload()">Done</button>' : ''}`;
-  if (clean) setTimeout(renderStatus, 4000);
+function finish(ai, loc, d, distOk, confirmed) {
+  const score = Math.max(0, 100 - confirmed * 20), clean = score >= 100 && distOk;
+  const v = !distOk ? ['v-warn', t('vFar')] : score >= 100 ? ['v-ok', t('vOk')] : score >= 60 ? ['v-warn', t('vWarn')] : ['v-bad', t('vBad')];
+  const extra = clean ? Math.min(10, st.current.inCount || 0) : 0, earned = clean ? 10 + extra * 2 : 0;
+  st.visits.unshift({ siteId: st.current.siteId, inTime: st.current.inTime, outTime: Date.now(),
+    inLat: st.current.inLoc?.lat ?? '', inLng: st.current.inLoc?.lng ?? '', outLat: loc?.lat ?? '', outLng: loc?.lng ?? '',
+    distanceM: d ?? '', arrivalItems: st.current.inCount, aiCount: ai.count, confirmedCount: confirmed, score, clean, extraCleaned: extra, xp: earned });
+  const color = score >= 100 ? '#2FB36D' : score >= 60 ? '#F2B233' : '#E5534B', C = 2 * Math.PI * 52;
+  $('outRes').innerHTML = `
+    <div class="ringwrap"><svg class="ring" width="140" height="140"><circle class="bg" cx="70" cy="70" r="52"/><circle class="fg" id="fg" cx="70" cy="70" r="52" stroke="${color}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+      <div class="ringnum"><b id="sc">0</b><span>${t('scoreLabel')}</span></div></div>
+    <div class="verdict ${v[0]}">${v[1]}</div>
+    ${extra ? `<p class="small" style="text-align:center">🌟 ${t('bonus', { n: extra * 2 })}</p>` : ''}
+    <div style="height:14px"></div>
+    <button class="btn ${clean ? 'dark' : ''}" id="btnNext">${clean ? t('done') : '📷 ' + t('tryAgain')}</button>`;
+  requestAnimationFrame(() => { $('fg').style.strokeDashoffset = C * (1 - score / 100); countUp($('sc'), score); });
+  if (clean) { st.current = null; save(); addXP(earned); confetti(); } else save();
+  $('btnNext').onclick = () => { $('phOut').style.display = 'none'; $('outRes').innerHTML = ''; if (clean) renderHome(); else $('btnOut').click(); };
 }
 
-// ---------- report ----------
-$('btnReport').onclick = async () => {
-  const file = await takePhoto(); if (!file) return;
-  const out = $('repResult'); out.innerHTML = '<div class="spinner">📍 Getting location…</div>';
+/* ---------- report ---------- */
+const CATS = [['litter', '🥤'], ['dump', '🗑️'], ['oil', '🛢️'], ['gear', '🎣'], ['wild', '🐢'], ['habitat', '🌿']];
+let repCat = null;
+function renderReport() {
+  $('repGrid').innerHTML = CATS.map(([k, e]) => `<div class="tile ${repCat === k ? 'sel' : ''}" data-c="${k}"><span class="e">${e}</span>${t('cat_' + k)}</div>`).join('');
+  document.querySelectorAll('.tile').forEach(x => x.onclick = () => { repCat = x.dataset.c; renderReport(); });
+}
+$('btnRep').onclick = async () => {
+  if (!repCat) { $('repRes').innerHTML = `<p class="small" style="margin-top:10px">👆 ${t('pickType')}</p>`; return; }
+  const f = await takePhoto(); if (!f) return;
+  $('repRes').innerHTML = loading(t('locating'));
   try {
-    const [, loc] = await Promise.all([loadToCanvas(file, $('cvRep')), getLocation()]);
-    const type = $('repType').value, note = $('repNote').value.trim();
+    const [, loc] = await Promise.all([loadToCanvas(f, $('cvRep')), getLocation()]);
+    const type = T.en['cat_' + repCat], note = $('repNote').value.trim();
     const maps = loc ? `https://maps.google.com/?q=${loc.lat},${loc.lng}` : 'location unavailable';
     const msg = `Kashta Clean report: ${type}${note ? ' - ' + note : ''}. Location: ${maps}. Time: ${new Date().toLocaleString()}`;
-    state.reports.unshift({ time: Date.now(), type, note, lat: loc?.lat ?? '', lng: loc?.lng ?? '' });
-    state.points += 2; save();
-    out.innerHTML = `<p><b>Report saved. +2 points.</b></p><p class="muted">${msg}</p>
-      <button class="btn" id="btnShare">📤 Send report (WhatsApp, email…)</button>
-      <p class="muted">Send it to the relevant authority's official channel.</p>`;
+    st.reports.unshift({ time: Date.now(), type, note, lat: loc?.lat ?? '', lng: loc?.lng ?? '' }); save(); addXP(2);
+    $('repRes').innerHTML = `<div class="verdict v-ok" style="margin-top:14px">✅ ${t('repSaved')}</div><div style="height:12px"></div>
+      <button class="btn" id="btnShare">📤 ${t('share')}</button><p class="small" style="text-align:center">${t('shareHint')}</p>`;
     $('btnShare').onclick = async () => {
       try {
-        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ text: msg, files: [file] });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ text: msg, files: [f] });
         else if (navigator.share) await navigator.share({ text: msg });
         else window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
       } catch (e) {}
     };
-  } catch (e) { out.innerHTML = `<p class="muted">Error: ${e.message}</p>`; }
+  } catch (e) { $('repRes').innerHTML = `<p class="small">${t('error', { e: e.message })}</p>`; }
 };
 
-// ---------- impact ----------
-function renderImpact() {
-  const c = cfg();
-  $('pointsBig').textContent = state.points;
-  $('stClean').textContent = state.visits.filter(v => v.clean).length;
-  $('stItems').textContent = state.visits.reduce((a, v) => a + (v.confirmedCount || 0), 0);
-  $('stReports').textContent = state.reports.length;
-  $('voucher').innerHTML = state.points >= c.voucherPts
-    ? `<div class="badge ok">🎁 Voucher unlocked: <b>${c.voucherCode}</b></div>`
-    : `<p class="muted" style="text-align:center">${c.voucherPts - state.points} more points to unlock a partner voucher</p>`;
-  $('history').innerHTML = state.visits.length ? `<table><tr><th>Date</th><th>AI</th><th>Confirmed</th><th>Score</th><th>Pts</th></tr>${
-    state.visits.map(v => `<tr><td>${new Date(v.outTime).toLocaleDateString()}</td><td>${v.aiCount}</td><td>${v.confirmedCount}</td><td>${v.score}</td><td>${v.points}</td></tr>`).join('')}</table>` : 'No visits yet.';
+/* ---------- league (simulated players for the prototype) ---------- */
+const TIERS = [0, 50, 150, 300], TIER_ICONS = ['🏜️', '🌴', '🦅', '🦪'];
+const BOTS = ['Mariam', 'Saeed', 'Aisha', 'Khalid', 'Noura', 'Omar', 'Fatima', 'Hamdan', 'Layla', 'Rashed', 'Sara', 'Yousef', 'Hessa', 'Ahmed'];
+const AV = ['#F2994A', '#2FB36D', '#5B8DEF', '#E5534B', '#9B6DD6', '#14353B', '#D9965B', '#2BB3B1'];
+function tierOf(xp) { let i = 0; TIERS.forEach((v, k) => { if (xp >= v) i = k; }); return i; }
+function renderLeague() {
+  const ti = tierOf(st.xp);
+  $('shields').innerHTML = TIER_ICONS.map((e, i) => `<div class="shield ${i === ti ? 'cur' : ''}">${e}</div>`).join('');
+  $('leagueName').textContent = t('leagues')[ti];
+  const now = new Date(), daysLeft = 7 - now.getDay() || 7;
+  $('leagueTime').textContent = t('endsIn', { d: daysLeft });
+  const week = Math.floor(Date.now() / 6048e5);
+  let seed = week * 9301 + ti * 49297;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const base = Math.max(30, TIERS[ti] * 0.4 + 30);
+  const players = BOTS.slice(0, 9).map((n, i) => ({ n, xp: Math.round(base * (0.25 + rnd() * 1.6)), c: AV[i % AV.length] }));
+  players.push({ n: st.name || t('you'), xp: st.xp, c: '#F2994A', me: true });
+  players.sort((a, b) => b.xp - a.xp);
+  let html = '';
+  players.forEach((p, i) => {
+    if (i === 0) html += `<div class="zone up">⬆ ${t('promo')}</div>`;
+    if (i === 3) html += `<div style="height:1px"></div>`;
+    if (i === players.length - 3) html += `<div class="zone down">⬇ ${t('demo')}</div>`;
+    const medal = i < 3 ? `<div class="medal" style="background:${['var(--gold)', 'var(--silver)', 'var(--bronze)'][i]}">${i + 1}</div>` : `<div class="rk">${i + 1}</div>`;
+    html += `<div class="lbrow ${p.me ? 'me' : ''}" style="animation-delay:${i * 45}ms">${medal}<div class="av" style="background:${p.c}">${(p.n[0] || '?').toUpperCase()}</div><div class="nm">${p.n}${p.me ? ' ⭐' : ''}</div><div class="xp">${p.xp} XP</div></div>`;
+  });
+  $('lb').innerHTML = html;
 }
+
+/* ---------- rewards (sample partners) ---------- */
+const REWARDS = [
+  { id: 'r1', e: '☕', cost: 20, code: 'KASHTA-QAHWA', en: ['Free Arabic coffee', 'At a partner café in Liwa (sample)'], ar: ['قهوة عربية مجانية', 'في مقهى شريك في ليوا (تجريبي)'] },
+  { id: 'r2', e: '💧', cost: 40, code: 'KASHTA-REFILL', en: ['Free water refill', 'Refill station at partner camps (sample)'], ar: ['تعبئة مياه مجانية', 'محطة تعبئة في مخيمات شريكة (تجريبي)'] },
+  { id: 'r3', e: '🏕️', cost: 80, code: 'KASHTA-GEAR15', en: ['15% off camping gear', 'Partner outdoor shop (sample)'], ar: ['خصم 15% على معدات التخييم', 'متجر شريك لمعدات الرحلات (تجريبي)'] },
+  { id: 'r4', e: '🐪', cost: 150, code: 'KASHTA-DUNES', en: ['Desert experience discount', 'Partner tour operator (sample)'], ar: ['خصم على تجربة صحراوية', 'منظّم رحلات شريك (تجريبي)'] }
+];
+function renderRewards() {
+  const next = REWARDS.find(r => st.xp < r.cost);
+  if (next) {
+    const prev = [...REWARDS].reverse().find(r => st.xp >= r.cost), from = prev ? prev.cost : 0;
+    $('nextTxt').textContent = `${st.xp} / ${next.cost} XP`;
+    setTimeout(() => $('xpFill').style.width = Math.round((st.xp - from) / (next.cost - from) * 100) + '%', 60);
+  } else { $('nextTxt').textContent = t('allUnlocked'); setTimeout(() => $('xpFill').style.width = '100%', 60); }
+  $('tickets').innerHTML = REWARDS.map((r, i) => {
+    const open = st.xp >= r.cost, shown = st.redeemed.includes(r.id), L = r[st.lang] || r.en;
+    return `<div class="ticket ${open ? '' : 'locked'}" style="animation-delay:${i * 70}ms"><div class="stub">${open ? r.e : '🔒'}</div><div class="body">
+      <h3>${L[0]}</h3><p>${L[1]}</p>
+      ${open ? (shown ? `<span class="code">${r.code}</span>` : `<button class="tbtn" data-r="${r.id}">${t('redeem')}</button>`) : `<span class="lockmsg">${t('unlockAt', { n: r.cost })}</span>`}
+    </div></div>`;
+  }).join('');
+  document.querySelectorAll('.tbtn[data-r]').forEach(b => b.onclick = () => { st.redeemed.push(b.dataset.r); save(); confetti(); renderRewards(); });
+}
+
+/* ---------- profile ---------- */
+function renderProfile() {
+  $('hello').textContent = t('hello', { name: st.name || t('you') });
+  $('pClean').textContent = st.visits.filter(v => v.clean).length;
+  $('pItems').textContent = st.visits.reduce((a, v) => a + (v.extraCleaned || 0), 0);
+  $('pReports').textContent = st.reports.length;
+  $('pStreak').textContent = streak();
+  $('nameIn').value = st.name;
+  const c = cfg(); $('keyIn').value = c.key; $('modelIn').value = c.model; $('distIn').value = c.maxDist;
+}
+$('nameIn').onchange = () => { st.name = $('nameIn').value.trim(); save(); renderProfile(); };
+$('btnSave').onclick = () => {
+  S.set('apiKey', $('keyIn').value.trim()); S.set('model', $('modelIn').value.trim() || DEFAULT_MODEL); S.set('maxDist', +$('distIn').value || 150);
+  $('btnSave').textContent = t('saved'); setTimeout(() => $('btnSave').textContent = t('save'), 1500);
+};
 function toCSV(rows) {
   if (!rows.length) return '';
-  const keys = Object.keys(rows[0]);
-  return [keys.join(',')].concat(rows.map(r => keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))).join('\n');
+  const k = Object.keys(rows[0]);
+  return [k.join(',')].concat(rows.map(r => k.map(x => `"${String(r[x] ?? '').replace(/"/g, '""')}"`).join(','))).join('\n');
 }
 $('btnExport').onclick = () => {
-  const csv = 'VISITS\n' + toCSV(state.visits.map(v => ({ ...v, inTime: new Date(v.inTime).toISOString(), outTime: new Date(v.outTime).toISOString() })))
-    + '\n\nREPORTS\n' + toCSV(state.reports.map(r => ({ ...r, time: new Date(r.time).toISOString() })));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  a.download = 'kashta-clean-data.csv'; a.click();
+  const csv = 'VISITS\n' + toCSV(st.visits.map(v => ({ ...v, inTime: new Date(v.inTime).toISOString(), outTime: new Date(v.outTime).toISOString() })))
+    + '\n\nREPORTS\n' + toCSV(st.reports.map(r => ({ ...r, time: new Date(r.time).toISOString() })));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'kashta-clean-data.csv'; a.click();
 };
-$('btnClear').onclick = () => { if (confirm('Delete all visits, reports and points on this phone?')) { state = { current: null, visits: [], reports: [], points: 0 }; save(); renderImpact(); renderStatus(); } };
-
-// ---------- settings ----------
-function loadSettings() { const c = cfg(); $('apiKey').value = c.key; $('model').value = c.model; $('maxDist').value = c.maxDist; $('voucherPts').value = c.voucherPts; $('voucherCode').value = c.voucherCode; }
-$('btnSave').onclick = () => {
-  S.set('apiKey', $('apiKey').value.trim()); S.set('model', $('model').value.trim() || 'gemini-2.5-flash');
-  S.set('maxDist', +$('maxDist').value || 150); S.set('voucherPts', +$('voucherPts').value || 30); S.set('voucherCode', $('voucherCode').value.trim());
-  $('saveMsg').textContent = 'Saved ✓';
+$('btnReset').onclick = () => {
+  if (confirm(t('resetQ'))) { st = { ...st, current: null, visits: [], reports: [], xp: 0, redeemed: [], days: [] }; save(); renderAll(); }
 };
 
-// one-time setup link: .../#key=YOUR_KEY saves the key on this phone, then removes it from the address bar
-(function () {
-  const m = location.hash.match(/key=([^&]+)/);
-  if (m) {
-    S.set('apiKey', decodeURIComponent(m[1]));
-    history.replaceState(null, '', location.pathname + location.search);
-    alert('AI key saved on this phone. You are ready to go!');
-  }
-})();
+/* ---------- top + render ---------- */
+function renderTop() { $('xpChip').textContent = st.xp; $('streakChip').textContent = streak(); }
+function renderAll() { renderTop(); renderHome(); renderReport(); renderLeague(); renderRewards(); renderProfile(); }
 
-loadSettings(); renderStatus();
+/* ---------- welcome ---------- */
+if (!st.name) $('welcome').classList.add('on');
+$('btnStart').onclick = () => { st.name = $('welcomeName').value.trim() || t('you'); save(); $('welcome').classList.remove('on'); renderAll(); };
+
+applyLang();
 </script>
 </body>
 </html>
