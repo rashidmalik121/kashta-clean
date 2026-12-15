@@ -217,17 +217,24 @@ Do NOT count: sand, rocks, plants, shells, natural debris, or items clearly stil
 Return JSON only: {"count": <integer>, "items": [{"label": "<short name>", "box_2d": [ymin, xmin, ymax, xmax]}], "notes": "<one short sentence>"}
 Coordinates are normalized 0-1000. If there is no litter, return count 0 and an empty items list.`;
 
+// Paste your Cloudflare Worker URL here (no key in this file!). Leave empty to use a key from Settings instead.
+const PROXY_URL = 'https://kashta-ai.muhammadrashid10567.workers.dev';
+
 async function analyse(b64) {
   const c = cfg();
-  if (!c.key) throw new Error('Add your Gemini API key in Settings first.');
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`;
-  const res = await fetch(url, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0 }
-    })
-  });
+  const body = {
+    contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0 }
+  };
+  let res;
+  if (c.key) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`;
+    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  } else if (PROXY_URL) {
+    res = await fetch(PROXY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: c.model, body }) });
+  } else {
+    throw new Error('AI is not set up yet. Add a Gemini API key in Settings.');
+  }
   const data = await res.json();
   if (!res.ok) throw new Error(data.error ? data.error.message : 'AI request failed');
   const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '{}';
