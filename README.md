@@ -10,6 +10,8 @@ An AI-verified clean check-out for campsites and beaches in Al Dhafra, Abu Dhabi
 
 **Live demo:** `https://rashidmalik121.github.io/kashta-clean/` · **Video:** `ADD LINK` · **Testing record:** [TESTING.md](TESTING.md)
 
+**First user tests (15 Dec 2026):** 2 testers, 13 litter items, AI detected 11 (85%), and both testers said they would use it and recommend it.
+
 ---
 
 ## The problem
@@ -31,6 +33,18 @@ Al Dhafra's dunes and coastline welcome huge numbers of winter visitors. Liwa In
 |---|---|
 | Reminder signs at campsites cut litter by **59%** in a Norwegian national park; they worked as a reminder at the moment of leaving. Kashta Clean puts that reminder in the visitor's hand at check-out. | Selvaag & Evju (2025), *Journal of Outdoor Recreation and Tourism* 51, 100930 |
 | A meta-analysis of tourist pro-environmental interventions found **choice architecture** (changing the situation) far more effective than social-norm messages. | Greene, Demeter & Dolnicar (2023), *Journal of Travel Research* |
+
+---
+
+## Who it helps
+
+| User | Why they use Kashta Clean |
+|---|---|
+| **Campers and beachgoers** | A quick, rewarding way to leave their spot clean, with XP, league rank and partner vouchers |
+| **Camp operators** (e.g. festival camps) | A photo record that each pitch was left clean, checked between guests without walking every site |
+| **Municipality and inspectors** | Proof of permit compliance: camping in Abu Dhabi needs approval and breaches are fined. Each check-out can carry the site or permit ID, so in a pilot a verified clean exit could replace a manual inspection, and where a deposit applies (as in Dubai) speed up the refund. Inspectors would then only visit flagged sites |
+
+The site or permit ID in the app is simulated for now; linking it to real permits is part of our pilot plan.
 
 ---
 
@@ -126,9 +140,14 @@ No build step: the whole app is one `index.html` file.
 
 ## Team
 
+**GreenBytes**
+
 | Member | Role |
 |---|---|
-| ADD NAME | ADD ROLE |
-| ADD NAME | ADD ROLE |
+| Syed Mustufa Hassan | Project lead and pitch |
+| Muhammad Rashid Mehmood | Frontend and UX (app, bilingual interface, accessibility) |
+| Mohamed Faheem | Backend and AI integration (Cloudflare Worker, Gemini) |
+| Inshal Ahmed Syed | Research and problem validation |
+| Mohamed Badr Deenar | User testing, data and partnerships |
 
 Built for Tatweer Hackathon Edition 2, Al Dhafra, December 2026.
