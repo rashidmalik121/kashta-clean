@@ -53,5 +53,5 @@ Small sample: these are first results from 2 testers, presented as a pilot.
 
 ## Link showing it working
 
-- **Live demo:** `https://rashidmalik121.github.io/kashta-clean/`
-- **Video:** `ADD LINK`
+- **Live demo:** [https://rashidmalik121.github.io/kashta-clean/](https://rashidmalik121.github.io/kashta-clean/)
+- **Video:** [https://youtube.com/shorts/1FPrnoXB8r0](https://youtube.com/shorts/1FPrnoXB8r0)
