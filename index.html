@@ -243,6 +243,7 @@ html.simple .btn{padding:20px;font-size:19px}
       <button class="linkbtn" id="galOut"><svg class="i"><use href="#i-image"/></svg><span data-t="gallery">Choose from gallery</span> <span class="testtag">TEST</span></button>
       <div class="photo" id="phOut"><canvas id="cvOut"></canvas><div class="scan"></div></div>
       <div id="outRes"></div>
+      <button class="linkbtn" id="btnRestart" style="margin-top:6px"><span data-t="restart">Cancel check-in and start over</span></button>
     </div>
   </section>
 
@@ -306,6 +307,8 @@ html.simple .btn{padding:20px;font-size:19px}
       <input class="input" id="keyIn" type="password" placeholder="AIza...">
       <label class="l" data-t="modelLabel">AI model</label>
       <input class="input" id="modelIn">
+      <label class="l" data-t="backupLabel">Backup models (used if the main one is busy)</label>
+      <input class="input" id="backIn">
       <label class="l" data-t="distLabel">Max check-in to check-out distance (m)</label>
       <input class="input" id="distIn" type="number">
       <div style="height:14px"></div>
@@ -363,6 +366,8 @@ html.simple .btn{padding:20px;font-size:19px}
    ===================================================================== */
 const PROXY_URL = 'https://kashta-ai.muhammadrashid10567.workers.dev';
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+// Backup models tried automatically if the main one is busy (edit in Me > Advanced)
+const DEFAULT_BACKUPS = 'gemini-3.5-flash, gemini-2.5-flash, gemini-2.5-flash-lite';
 
 /* ---------- translations ---------- */
 const T = {
@@ -395,6 +400,7 @@ const T = {
     navHome:'Kashta', navReport:'Report', navLeague:'League', navRewards:'Rewards', navProfile:'Me',
     welcomeTitle:'Welcome to Kashta Clean', welcomeSub:'Leave your spot clean, earn XP, climb the league and unlock rewards.',
     namePh:'Your name', start:"Let's go", noAI:'AI is not set up yet. Add a key in Me → Advanced settings.', error:'Something went wrong: {e}',
+    restart:'Cancel check-in and start over', backupLabel:'Backup models (used if the main one is busy)',
     gallery:'Choose from gallery', display:'Display and accessibility', theme:'Theme', light:'Light', dark:'Dark', auto:'Auto',
     large:'Larger text', largeD:'Bigger text and buttons', contrast:'High contrast', contrastD:'Stronger colours and borders',
     simple:'Simple mode', simpleD:'Only check-in, check-out and report', calm:'Reduce motion', calmD:'Turn off animations and confetti',
@@ -429,6 +435,7 @@ const T = {
     navHome:'كشتة', navReport:'بلاغ', navLeague:'الدوري', navRewards:'المكافآت', navProfile:'أنا',
     welcomeTitle:'أهلاً بك في كشتة نظيفة', welcomeSub:'اترك مكانك نظيفاً، اكسب النقاط، تقدّم في الدوري وافتح المكافآت.',
     namePh:'اسمك', start:'لنبدأ', noAI:'الذكاء الاصطناعي غير مُعدّ بعد. أضف مفتاحاً من أنا ← إعدادات متقدمة.', error:'حدث خطأ: {e}',
+    restart:'إلغاء تسجيل الوصول والبدء من جديد', backupLabel:'نماذج احتياطية (تُستخدم إذا كان النموذج الرئيسي مشغولاً)',
     gallery:'اختر من المعرض', display:'العرض وسهولة الاستخدام', theme:'المظهر', light:'فاتح', dark:'داكن', auto:'تلقائي',
     large:'نص أكبر', largeD:'نص وأزرار أكبر', contrast:'تباين عالٍ', contrastD:'ألوان وحدود أوضح',
     simple:'الوضع المبسّط', simpleD:'تسجيل الوصول والمغادرة والبلاغات فقط', calm:'تقليل الحركة', calmD:'إيقاف الرسوم المتحركة والاحتفالات',
@@ -549,20 +556,40 @@ Do NOT count: sand, rocks, plants, shells, natural debris, or items clearly stil
 Return JSON only: {"count": <integer>, "items": [{"label": "<short English name>", "box_2d": [ymin, xmin, ymax, xmax]}]}
 Coordinates are normalized 0-1000. If there is no litter, return count 0 and an empty items list.`;
 
+async function callModel(model, body) {
+  const c = cfg();
+  if (c.key) return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(c.key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (PROXY_URL) return fetch(PROXY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, body }) });
+  throw new Error(t('noAI'));
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function analyse(b64) {
   const c = cfg();
   const body = { contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
     generationConfig: { responseMimeType: 'application/json', temperature: 0 } };
-  let res;
-  if (c.key) res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  else if (PROXY_URL) res = await fetch(PROXY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: c.model, body }) });
-  else throw new Error(t('noAI'));
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error ? data.error.message : 'AI request failed');
-  const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '{}';
-  const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
-  const items = Array.isArray(parsed.items) ? parsed.items : [];
-  return { count: Number.isInteger(parsed.count) ? parsed.count : items.length, items };
+  // main model first, then backups; retry busy models with a short wait
+  const models = [c.model, ...S.get('backups', DEFAULT_BACKUPS).split(',').map(x => x.trim()).filter(Boolean)]
+    .filter((m, i, a) => a.indexOf(m) === i);
+  let lastErr = 'AI request failed';
+  for (const model of models) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let res, data;
+      try { res = await callModel(model, body); data = await res.json(); }
+      catch (e) { lastErr = e.message; await sleep(1200); continue; }
+      if (res.ok) {
+        const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '{}';
+        const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
+        const items = Array.isArray(parsed.items) ? parsed.items : [];
+        return { count: Number.isInteger(parsed.count) ? parsed.count : items.length, items, model };
+      }
+      lastErr = data?.error?.message || ('HTTP ' + res.status);
+      const busy = [429, 500, 503].includes(res.status) || /high demand|overloaded|unavailable|try again/i.test(lastErr);
+      if (res.status === 429 && /too many scans|busy/i.test(lastErr)) throw new Error(lastErr); // our own Worker limit
+      if (!busy) break;              // e.g. model not found: go to the next model
+      await sleep(1500 * (attempt + 1));
+    }
+  }
+  throw new Error(lastErr);
 }
 
 /* ---------- home ---------- */
@@ -633,6 +660,12 @@ function finish(ai, loc, d, distOk, confirmed) {
   if (clean) { st.current = null; save(); addXP(earned); confetti(); } else save();
   $('btnNext').onclick = () => { $('phOut').style.display = 'none'; $('outRes').innerHTML = ''; if (clean) renderHome(); else $('btnOut').click(); };
 }
+
+$('btnRestart').onclick = () => {
+  st.current = null; save();
+  ['phIn', 'phOut'].forEach(id => $(id).style.display = 'none'); $('outRes').innerHTML = ''; $('inOut').innerHTML = '';
+  renderHome(); window.scrollTo({ top: 0, behavior: 'smooth' });
+};
 
 /* ---------- report ---------- */
 const CATS = [['litter', '🥤'], ['dump', '🗑️'], ['oil', '🛢️'], ['gear', '🎣'], ['wild', '🐢'], ['habitat', '🌿']];
@@ -726,11 +759,11 @@ function renderProfile() {
   $('pReports').textContent = st.reports.length;
   $('pStreak').textContent = streak();
   $('nameIn').value = st.name;
-  const c = cfg(); $('keyIn').value = c.key; $('modelIn').value = c.model; $('distIn').value = c.maxDist;
+  const c = cfg(); $('keyIn').value = c.key; $('modelIn').value = c.model; $('distIn').value = c.maxDist; $('backIn').value = S.get('backups', DEFAULT_BACKUPS);
 }
 $('nameIn').onchange = () => { st.name = $('nameIn').value.trim(); save(); renderProfile(); };
 $('btnSave').onclick = () => {
-  S.set('apiKey', $('keyIn').value.trim()); S.set('model', $('modelIn').value.trim() || DEFAULT_MODEL); S.set('maxDist', +$('distIn').value || 150);
+  S.set('apiKey', $('keyIn').value.trim()); S.set('model', $('modelIn').value.trim() || DEFAULT_MODEL); S.set('maxDist', +$('distIn').value || 150); S.set('backups', $('backIn').value.trim() || DEFAULT_BACKUPS);
   $('btnSave').textContent = t('saved'); setTimeout(() => $('btnSave').textContent = t('save'), 1500);
 };
 function toCSV(rows) {
