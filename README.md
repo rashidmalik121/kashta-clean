@@ -8,7 +8,7 @@ An AI-verified clean check-out for campsites and beaches in Al Dhafra, Abu Dhabi
 
 > Tatweer Hackathon Edition 2 · Track 1: Environment, "Protecting Al Dhafra's water and nature"
 
-**Live demo:** `https://rashidmalik121.github.io/kashta-clean/` · **Video:** `https://youtube.com/shorts/1FPrnoXB8r0?si=fyiG2_0jIEplrJgm` · **Testing record:** [TESTING.md](TESTING.md)
+**Live demo:** [https://rashidmalik121.github.io/kashta-clean/](https://rashidmalik121.github.io/kashta-clean/) · **Video:** [Watch the demo](https://youtube.com/shorts/1FPrnoXB8r0) · **Testing record:** [TESTING.md](TESTING.md)
 
 **First user tests (15 Dec 2026):** 2 testers, 13 litter items, AI detected 11 (85%), and both testers said they would use it and recommend it.
 
