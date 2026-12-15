@@ -140,16 +140,74 @@ nav button.on .ic{background:#FFEBD9;transform:translateY(-2px)}
 .sheet-bg.on{display:flex;animation:fadeUp .25s ease}
 .sheet{background:var(--card);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
 .hidden{display:none!important}
+/* icons */
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.i.fill{fill:currentColor;stroke:none}
+.chip .i{width:16px;height:16px}
+.chip .fl{color:var(--sun)} .chip .stx{color:var(--gold)}
+nav button .ic .i{width:22px;height:22px}
+.iconbtn{border:0;background:var(--card);color:var(--ink);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;box-shadow:var(--shadow);cursor:pointer}
+.linkbtn{border:0;background:none;color:var(--ink2);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.testtag{font-size:10px;font-weight:800;background:var(--amber2);color:#8A5A00;border-radius:6px;padding:2px 6px;text-decoration:none}
+/* background */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(circle at 85% 8%,rgba(242,153,74,.16),transparent 35%),
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='320' viewBox='0 0 1440 320'%3E%3Cpath fill='%23E3D3B8' fill-opacity='.55' d='M0 224c120-48 240-64 360-48s240 64 360 64 240-64 360-80 240 16 360 32v128H0z'/%3E%3Cpath fill='%23D9C6A6' fill-opacity='.45' d='M0 272c160-32 320-48 480-24s320 56 480 48 320-48 480-56v80H0z'/%3E%3C/svg%3E") bottom/100% auto no-repeat,
+   radial-gradient(rgba(20,53,59,.05) 1px,transparent 1px) 0 0/18px 18px;}
+/* toggles in settings sheet */
+.opt{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-weight:700}
+.opt small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.sw{width:50px;height:30px;border-radius:999px;background:var(--line);border:0;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.sw.on{background:var(--green)} .sw.on::after{inset-inline-start:23px}
+.sheet h2{display:flex;justify-content:space-between;align-items:center}
+/* dark mode */
+html.dark{--ink:#EAF2F2;--ink2:#C3D4D6;--sand:#0F1E21;--sand2:#2A3B3E;--card:#17292D;--muted:#93A7AA;--line:#24383C;--green2:#163A2A;--red2:#3A1E1C;--amber2:#3A2E12;--shadow:0 6px 20px rgba(0,0,0,.35)}
+html.dark body{color:var(--ink)}
+html.dark .hero,html.dark .league-head{background:linear-gradient(150deg,#1D4A52,#0E2A2F)}
+html.dark .top{background:rgba(15,30,33,.9)} html.dark nav{background:rgba(23,41,45,.96)}
+html.dark .btn.dark{background:#EAF2F2;color:#14353B;box-shadow:0 5px 0 #9FB2B4}
+html.dark .input{background:#10221F;background:#122428}
+html.dark .tile.sel{background:#2A2117} html.dark .lbrow.me{background:#2A2117}
+html.dark nav button.on .ic{background:#3A2A1A}
+html.dark .lang,html.dark .ticket .tbtn{background:#EAF2F2;color:#14353B}
+html.dark body::before{opacity:.25}
+html.dark .ticket::before,html.dark .ticket::after{background:var(--sand)}
+/* accessibility */
+html.large body{zoom:1.18}
+html.contrast{--muted:#3A4A4C;--line:#14353B;--sand2:#14353B;--shadow:none}
+html.contrast .card,html.contrast .stat,html.contrast .ticket,html.contrast .lb,html.contrast details,html.contrast .tile{border:2px solid var(--ink)}
+html.contrast body::before{display:none}
+html.contrast.dark{--muted:#D5E2E3;--line:#EAF2F2;--sand2:#EAF2F2}
+html.calm *{animation:none!important;transition:none!important}
+html.simple [data-s="league"],html.simple [data-s="rewards"],html.simple .chip,html.simple .steps,html.simple #bonusLine{display:none!important}
+html.simple .btn{padding:20px;font-size:19px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-tent" viewBox="0 0 24 24"><path d="M3 20L12 4l9 16z"/><path d="M9 20l3-6 3 6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S12 9 12 9zm0 0c2-4 6-4 6-1.5S12 9 12 9z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c.8 3.6 5.5 5.2 5.5 10.5a5.5 5.5 0 01-11 0c0-3 2-4.5 2.2-6.8 1 1.2 2 2.3 3.3 2.6.3-2.3-.8-4.3 0-6.3z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
 <canvas id="confetti"></canvas>
 
 <div class="top">
-  <div class="logo"><div class="mark">🏕️</div><span data-t="app">Kashta Clean</span></div>
-  <div class="chip" title="streak">🔥 <span id="streakChip">0</span></div>
-  <div class="chip" title="XP">⭐ <span id="xpChip">0</span></div>
-  <button class="lang" id="langBtn">عربي</button>
+  <div class="logo"><div class="mark" style="color:#fff"><svg class="i"><use href="#i-tent"/></svg></div><span data-t="app">Kashta Clean</span></div>
+  <div class="chip" title="streak"><svg class="i fill fl"><use href="#i-flame"/></svg><span id="streakChip">0</span></div>
+  <div class="chip" title="XP"><svg class="i fill stx"><use href="#i-star"/></svg><span id="xpChip">0</span></div>
+  <button class="iconbtn" id="setBtn" aria-label="Display and accessibility"><svg class="i"><use href="#i-sliders"/></svg></button>
 </div>
 
 <main>
@@ -159,9 +217,9 @@ nav button.on .ic{background:#FFEBD9;transform:translateY(-2px)}
       <h1 id="heroTitle"></h1>
       <p class="sub" id="heroSub"></p>
       <div class="steps">
-        <div class="step" id="st1"><div class="dot">📍</div><span data-t="stepIn">Check in</span></div>
-        <div class="step" id="st2"><div class="dot">🏕️</div><span data-t="stepEnjoy">Enjoy</span></div>
-        <div class="step" id="st3"><div class="dot">✨</div><span data-t="stepOut">Leave clean</span></div>
+        <div class="step" id="st1"><div class="dot"><svg class="i" style="width:16px;height:16px"><use href="#i-pin"/></svg></div><span data-t="stepIn">Check in</span></div>
+        <div class="step" id="st2"><div class="dot"><svg class="i" style="width:16px;height:16px"><use href="#i-tent"/></svg></div><span data-t="stepEnjoy">Enjoy</span></div>
+        <div class="step" id="st3"><div class="dot"><svg class="i" style="width:16px;height:16px"><use href="#i-check"/></svg></div><span data-t="stepOut">Leave clean</span></div>
       </div>
     </div>
 
@@ -171,7 +229,8 @@ nav button.on .ic{background:#FFEBD9;transform:translateY(-2px)}
       <label class="l" data-t="siteLabel">Site or permit ID (optional)</label>
       <input class="input" id="siteId" placeholder="MOREEB-0142">
       <div style="height:14px"></div>
-      <button class="btn" id="btnIn">📷 <span data-t="snapArrival">Snap arrival photo</span></button>
+      <button class="btn" id="btnIn"><svg class="i"><use href="#i-camera"/></svg><span data-t="snapArrival">Snap arrival photo</span></button>
+      <button class="linkbtn" id="galIn"><svg class="i"><use href="#i-image"/></svg><span data-t="gallery">Choose from gallery</span> <span class="testtag">TEST</span></button>
       <div class="photo" id="phIn"><canvas id="cvIn"></canvas><div class="scan"></div></div>
       <div id="inOut"></div>
     </div>
@@ -180,7 +239,8 @@ nav button.on .ic{background:#FFEBD9;transform:translateY(-2px)}
       <h2 data-t="checkoutTitle">Leaving? Check out</h2>
       <p class="small" data-t="checkoutHint">Snap the same spot. AI checks it's clean.</p>
       <div style="height:6px"></div>
-      <button class="btn" id="btnOut">📷 <span data-t="snapDeparture">Snap departure photo</span></button>
+      <button class="btn" id="btnOut"><svg class="i"><use href="#i-camera"/></svg><span data-t="snapDeparture">Snap departure photo</span></button>
+      <button class="linkbtn" id="galOut"><svg class="i"><use href="#i-image"/></svg><span data-t="gallery">Choose from gallery</span> <span class="testtag">TEST</span></button>
       <div class="photo" id="phOut"><canvas id="cvOut"></canvas><div class="scan"></div></div>
       <div id="outRes"></div>
     </div>
@@ -195,7 +255,8 @@ nav button.on .ic{background:#FFEBD9;transform:translateY(-2px)}
       <label class="l" style="margin-top:0" data-t="noteLabel">Add a note (optional)</label>
       <input class="input" id="repNote">
       <div style="height:14px"></div>
-      <button class="btn dark" id="btnRep">📷 <span data-t="snapReport">Snap and report</span></button>
+      <button class="btn dark" id="btnRep"><svg class="i"><use href="#i-camera"/></svg><span data-t="snapReport">Snap and report</span></button>
+      <button class="linkbtn" id="galRep"><svg class="i"><use href="#i-image"/></svg><span data-t="gallery">Choose from gallery</span> <span class="testtag">TEST</span></button>
       <div class="photo" id="phRep"><canvas id="cvRep"></canvas></div>
       <div id="repRes"></div>
     </div>
@@ -250,7 +311,7 @@ nav button.on .ic{background:#FFEBD9;transform:translateY(-2px)}
       <div style="height:14px"></div>
       <button class="btn dark" id="btnSave" data-t="save">Save</button>
       <div style="height:12px"></div>
-      <button class="btn ghost" id="btnExport">⬇️ <span data-t="export">Export data (CSV)</span></button>
+      <button class="btn ghost" id="btnExport"><span data-t="export">Export data (CSV)</span></button>
       <div style="height:12px"></div>
       <button class="btn ghost" id="btnReset" data-t="reset">Reset all data</button>
     </details>
@@ -258,12 +319,27 @@ nav button.on .ic{background:#FFEBD9;transform:translateY(-2px)}
 </main>
 
 <nav id="nav">
-  <button data-s="home" class="on"><span class="ic">🏕️</span><span data-t="navHome">Kashta</span></button>
-  <button data-s="report"><span class="ic">📍</span><span data-t="navReport">Report</span></button>
-  <button data-s="league"><span class="ic">🏆</span><span data-t="navLeague">League</span></button>
-  <button data-s="rewards"><span class="ic">🎁</span><span data-t="navRewards">Rewards</span></button>
-  <button data-s="profile"><span class="ic">👤</span><span data-t="navProfile">Me</span></button>
+  <button data-s="home" class="on"><span class="ic"><svg class="i"><use href="#i-tent"/></svg></span><span data-t="navHome">Kashta</span></button>
+  <button data-s="report"><span class="ic"><svg class="i"><use href="#i-pin"/></svg></span><span data-t="navReport">Report</span></button>
+  <button data-s="league"><span class="ic"><svg class="i"><use href="#i-trophy"/></svg></span><span data-t="navLeague">League</span></button>
+  <button data-s="rewards"><span class="ic"><svg class="i"><use href="#i-gift"/></svg></span><span data-t="navRewards">Rewards</span></button>
+  <button data-s="profile"><span class="ic"><svg class="i"><use href="#i-user"/></svg></span><span data-t="navProfile">Me</span></button>
 </nav>
+
+<div class="sheet-bg" id="setSheet">
+  <div class="sheet">
+    <h2><span data-t="display">Display and accessibility</span><button class="iconbtn" id="setClose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></h2>
+    <label class="l" data-t="langLabel">Language</label>
+    <div class="seg"><button data-lang="en">English</button><button data-lang="ar">العربية</button></div>
+    <label class="l" data-t="theme">Theme</label>
+    <div class="seg" id="themeSeg"><button data-theme="light" data-t="light">Light</button><button data-theme="dark" data-t="dark">Dark</button><button data-theme="auto" data-t="auto">Auto</button></div>
+    <div style="height:6px"></div>
+    <div class="opt"><div><span data-t="large">Larger text</span><small data-t="largeD">Bigger text and buttons</small></div><button class="sw" data-a="large"></button></div>
+    <div class="opt"><div><span data-t="contrast">High contrast</span><small data-t="contrastD">Stronger colours and borders</small></div><button class="sw" data-a="contrast"></button></div>
+    <div class="opt"><div><span data-t="simple">Simple mode</span><small data-t="simpleD">Only check-in, check-out and report</small></div><button class="sw" data-a="simple"></button></div>
+    <div class="opt" style="border:0"><div><span data-t="calm">Reduce motion</span><small data-t="calmD">Turn off animations and confetti</small></div><button class="sw" data-a="calm"></button></div>
+  </div>
+</div>
 
 <div class="sheet-bg" id="welcome">
   <div class="sheet">
@@ -278,6 +354,7 @@ nav button.on .ic{background:#FFEBD9;transform:translateY(-2px)}
 </div>
 
 <input type="file" accept="image/*" capture="environment" id="camera" class="hidden">
+<input type="file" accept="image/*" id="gallery" class="hidden">
 
 <script>
 /* =====================================================================
@@ -292,7 +369,7 @@ const T = {
   en: {
     app:'Kashta Clean', stepIn:'Check in', stepEnjoy:'Enjoy', stepOut:'Leave clean',
     heroIdle:'Ready for your kashta?', heroIdleSub:'Check in when you arrive. Leave it clean, earn XP.',
-    heroActive:'Enjoy your kashta 🌙', heroActiveSub:'Checked in {time}. Check out before you leave.',
+    heroActive:'Enjoy your kashta', heroActiveSub:'Checked in {time}. Check out before you leave.',
     checkinTitle:'Arrived? Check in', checkinHint:"Snap your spot. We note any litter that was already there.",
     siteLabel:'Site or permit ID (optional)', snapArrival:'Snap arrival photo',
     checkoutTitle:'Leaving? Check out', checkoutHint:"Snap the same spot. AI checks it's clean.", snapDeparture:'Snap departure photo',
@@ -311,19 +388,22 @@ const T = {
     promo:'Promotion zone', demo:'Demotion zone', you:'You',
     rewardsTitle:'Rewards', nextReward:'Next reward', earnHow:'Earn XP: clean exit +10 · extra litter cleaned +2 each · report +2',
     rewardsNote:'Sample partner rewards for the prototype.', redeem:'Redeem', redeemed:'Show code', unlockAt:'Unlocks at {n} XP', allUnlocked:'All unlocked! 🎉',
-    hello:'Hi, {name} 👋', statClean:'Clean exits', statCleaned:'Extra litter cleaned', statReports:'Reports sent', statStreak:'Day streak',
+    hello:'Hi, {name}', statClean:'Clean exits', statCleaned:'Extra litter cleaned', statReports:'Reports sent', statStreak:'Day streak',
     nameLabel:'Your name on the leaderboard', langLabel:'Language', advanced:'Advanced settings',
     keyLabel:'Gemini API key (optional if the app has a server key)', modelLabel:'AI model', distLabel:'Max check-in to check-out distance (m)',
     save:'Save', saved:'Saved ✓', export:'Export data (CSV)', reset:'Reset all data', resetQ:'Delete all your visits, reports and XP on this phone?',
     navHome:'Kashta', navReport:'Report', navLeague:'League', navRewards:'Rewards', navProfile:'Me',
     welcomeTitle:'Welcome to Kashta Clean', welcomeSub:'Leave your spot clean, earn XP, climb the league and unlock rewards.',
     namePh:'Your name', start:"Let's go", noAI:'AI is not set up yet. Add a key in Me → Advanced settings.', error:'Something went wrong: {e}',
+    gallery:'Choose from gallery', display:'Display and accessibility', theme:'Theme', light:'Light', dark:'Dark', auto:'Auto',
+    large:'Larger text', largeD:'Bigger text and buttons', contrast:'High contrast', contrastD:'Stronger colours and borders',
+    simple:'Simple mode', simpleD:'Only check-in, check-out and report', calm:'Reduce motion', calmD:'Turn off animations and confetti',
     leagues:['Sand League','Palm League','Falcon League','Pearl League']
   },
   ar: {
     app:'كشتة نظيفة', stepIn:'تسجيل الوصول', stepEnjoy:'استمتع', stepOut:'غادر نظيفاً',
     heroIdle:'جاهز لكشتتك؟', heroIdleSub:'سجّل وصولك عند الوصول. اترك المكان نظيفاً واكسب النقاط.',
-    heroActive:'استمتع بكشتتك 🌙', heroActiveSub:'سجّلت وصولك {time}. سجّل مغادرتك قبل أن تغادر.',
+    heroActive:'استمتع بكشتتك', heroActiveSub:'سجّلت وصولك {time}. سجّل مغادرتك قبل أن تغادر.',
     checkinTitle:'وصلت؟ سجّل وصولك', checkinHint:'صوّر مكانك. سنسجّل أي مخلفات كانت موجودة مسبقاً.',
     siteLabel:'رقم الموقع أو التصريح (اختياري)', snapArrival:'صوّر مكان الوصول',
     checkoutTitle:'ستغادر؟ سجّل مغادرتك', checkoutHint:'صوّر المكان نفسه. سيتحقق الذكاء الاصطناعي من نظافته.', snapDeparture:'صوّر مكان المغادرة',
@@ -342,13 +422,16 @@ const T = {
     promo:'منطقة الصعود', demo:'منطقة الهبوط', you:'أنت',
     rewardsTitle:'المكافآت', nextReward:'المكافأة التالية', earnHow:'اكسب النقاط: مغادرة نظيفة +10 · كل مخلفات إضافية تنظفها +2 · بلاغ +2',
     rewardsNote:'مكافآت شركاء تجريبية للنموذج الأولي.', redeem:'استبدل', redeemed:'اعرض الرمز', unlockAt:'تُفتح عند {n} نقطة', allUnlocked:'فُتحت جميعها! 🎉',
-    hello:'أهلاً، {name} 👋', statClean:'مغادرات نظيفة', statCleaned:'مخلفات إضافية نظّفتها', statReports:'بلاغات مرسلة', statStreak:'أيام متتالية',
+    hello:'أهلاً، {name}', statClean:'مغادرات نظيفة', statCleaned:'مخلفات إضافية نظّفتها', statReports:'بلاغات مرسلة', statStreak:'أيام متتالية',
     nameLabel:'اسمك في لوحة المتصدرين', langLabel:'اللغة', advanced:'إعدادات متقدمة',
     keyLabel:'مفتاح Gemini API (اختياري إذا كان للتطبيق مفتاح على الخادم)', modelLabel:'نموذج الذكاء الاصطناعي', distLabel:'أقصى مسافة بين الوصول والمغادرة (م)',
     save:'حفظ', saved:'تم الحفظ ✓', export:'تصدير البيانات (CSV)', reset:'حذف جميع البيانات', resetQ:'حذف جميع زياراتك وبلاغاتك ونقاطك على هذا الهاتف؟',
     navHome:'كشتة', navReport:'بلاغ', navLeague:'الدوري', navRewards:'المكافآت', navProfile:'أنا',
     welcomeTitle:'أهلاً بك في كشتة نظيفة', welcomeSub:'اترك مكانك نظيفاً، اكسب النقاط، تقدّم في الدوري وافتح المكافآت.',
     namePh:'اسمك', start:'لنبدأ', noAI:'الذكاء الاصطناعي غير مُعدّ بعد. أضف مفتاحاً من أنا ← إعدادات متقدمة.', error:'حدث خطأ: {e}',
+    gallery:'اختر من المعرض', display:'العرض وسهولة الاستخدام', theme:'المظهر', light:'فاتح', dark:'داكن', auto:'تلقائي',
+    large:'نص أكبر', largeD:'نص وأزرار أكبر', contrast:'تباين عالٍ', contrastD:'ألوان وحدود أوضح',
+    simple:'الوضع المبسّط', simpleD:'تسجيل الوصول والمغادرة والبلاغات فقط', calm:'تقليل الحركة', calmD:'إيقاف الرسوم المتحركة والاحتفالات',
     leagues:['دوري الرمال','دوري النخيل','دوري الصقور','دوري اللؤلؤ']
   }
 };
@@ -380,11 +463,9 @@ function applyLang() {
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   document.querySelectorAll('[data-tp]').forEach(el => el.placeholder = t(el.dataset.tp));
   document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === st.lang));
-  $('langBtn').textContent = st.lang === 'ar' ? 'EN' : 'عربي';
   renderAll();
 }
 function setLang(l) { st.lang = l; save(); applyLang(); }
-$('langBtn').onclick = () => setLang(st.lang === 'ar' ? 'en' : 'ar');
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 
 /* ---------- navigation ---------- */
@@ -396,7 +477,7 @@ function go(s) {
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.s));
 
 /* ---------- helpers ---------- */
-function takePhoto() { return new Promise(r => { const c = $('camera'); c.value = ''; c.onchange = () => r(c.files[0] || null); c.click(); }); }
+function takePhoto(gal) { return new Promise(r => { const c = $(gal ? 'gallery' : 'camera'); c.value = ''; c.onchange = () => r(c.files[0] || null); c.click(); }); }
 function getLocation() {
   return new Promise(r => {
     if (!navigator.geolocation) return r(null);
@@ -449,6 +530,7 @@ function countUp(el, to, ms = 900) { const t0 = performance.now(); const f = now
 
 /* confetti */
 function confetti() {
+  if (document.documentElement.classList.contains('calm') || document.documentElement.classList.contains('simple')) return;
   const c = $('confetti'), ctx = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
   const cols = ['#F2994A', '#2FB36D', '#F6C343', '#14353B', '#E5534B'];
   const P = Array.from({ length: 120 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, r: 4 + Math.random() * 5, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 }));
@@ -492,21 +574,26 @@ function renderHome() {
   $('inCard').classList.toggle('hidden', a); $('outCard').classList.toggle('hidden', !a);
 }
 
-$('btnIn').onclick = async () => {
-  const f = await takePhoto(); if (!f) return;
+const ICON = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+$('galIn').onclick = () => doIn(true);
+$('btnIn').onclick = () => doIn(false);
+async function doIn(gal) {
+  const f = await takePhoto(gal); if (!f) return;
   const out = $('inOut'); out.innerHTML = loading(t('checking'));
   try {
     const b64 = await loadToCanvas(f, $('cvIn')); scanning('phIn', true);
     const [loc, ai] = await Promise.all([getLocation(), analyse(b64).catch(e => ({ count: 0, items: [], err: e.message }))]);
     scanning('phIn', false); drawBoxes($('cvIn'), ai.items);
     st.current = { siteId: $('siteId').value.trim(), inTime: Date.now(), inLoc: loc, inCount: ai.count }; save();
-    out.innerHTML = `<p class="small" style="margin-top:12px">${ai.err ? '⚠️ ' + ai.err : t('checkedIn', { n: ai.count })}</p>`;
+    out.innerHTML = `<p class="small" style="margin-top:12px">${ai.err ? ai.err : t('checkedIn', { n: ai.count })}</p>`;
     setTimeout(() => { $('phIn').style.display = 'none'; out.innerHTML = ''; renderHome(); }, 2600);
   } catch (e) { scanning('phIn', false); out.innerHTML = `<p class="small">${t('error', { e: e.message })}</p>`; }
-};
+}
 
-$('btnOut').onclick = async () => {
-  const f = await takePhoto(); if (!f) return;
+$('galOut').onclick = () => doOut(true);
+$('btnOut').onclick = () => doOut(false);
+async function doOut(gal) {
+  const f = await takePhoto(gal); if (!f) return;
   const out = $('outRes'); out.innerHTML = loading(t('checking'));
   try {
     const b64 = await loadToCanvas(f, $('cvOut')); scanning('phOut', true);
@@ -519,13 +606,13 @@ $('btnOut').onclick = async () => {
       <div class="pills">${ai.items.map((i, k) => `<span class="pill" style="animation-delay:${k * 60}ms">${i.label || 'litter'}</span>`).join('')}</div>
       <p class="small" style="text-align:center;margin-bottom:0">${t('isCorrect')}</p>
       <div class="stepper"><button id="mn">−</button><b id="cnt">${n}</b><button id="pl">+</button></div>
-      <p class="small" style="text-align:center">📍 ${d === null ? t('noLoc') : t('distance', { d })}</p>
-      <button class="btn green" id="btnConf">✓ ${t('confirm')}</button>`;
+      <p class="small" style="text-align:center">${d === null ? t('noLoc') : t('distance', { d })}</p>
+      <button class="btn green" id="btnConf">${ICON('check')}${t('confirm')}</button>`;
     $('mn').onclick = () => { n = Math.max(0, n - 1); $('cnt').textContent = n; };
     $('pl').onclick = () => { n++; $('cnt').textContent = n; };
     $('btnConf').onclick = () => finish(ai, loc, d, distOk, n);
   } catch (e) { scanning('phOut', false); out.innerHTML = `<p class="small">${t('error', { e: e.message })}</p>`; }
-};
+}
 
 function finish(ai, loc, d, distOk, confirmed) {
   const score = Math.max(0, 100 - confirmed * 20), clean = score >= 100 && distOk;
@@ -539,9 +626,9 @@ function finish(ai, loc, d, distOk, confirmed) {
     <div class="ringwrap"><svg class="ring" width="140" height="140"><circle class="bg" cx="70" cy="70" r="52"/><circle class="fg" id="fg" cx="70" cy="70" r="52" stroke="${color}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
       <div class="ringnum"><b id="sc">0</b><span>${t('scoreLabel')}</span></div></div>
     <div class="verdict ${v[0]}">${v[1]}</div>
-    ${extra ? `<p class="small" style="text-align:center">🌟 ${t('bonus', { n: extra * 2 })}</p>` : ''}
+    ${extra ? `<p class="small" id="bonusLine" style="text-align:center">${t('bonus', { n: extra * 2 })}</p>` : ''}
     <div style="height:14px"></div>
-    <button class="btn ${clean ? 'dark' : ''}" id="btnNext">${clean ? t('done') : '📷 ' + t('tryAgain')}</button>`;
+    <button class="btn ${clean ? 'dark' : ''}" id="btnNext">${clean ? t('done') : ICON('camera') + t('tryAgain')}</button>`;
   requestAnimationFrame(() => { $('fg').style.strokeDashoffset = C * (1 - score / 100); countUp($('sc'), score); });
   if (clean) { st.current = null; save(); addXP(earned); confetti(); } else save();
   $('btnNext').onclick = () => { $('phOut').style.display = 'none'; $('outRes').innerHTML = ''; if (clean) renderHome(); else $('btnOut').click(); };
@@ -554,9 +641,11 @@ function renderReport() {
   $('repGrid').innerHTML = CATS.map(([k, e]) => `<div class="tile ${repCat === k ? 'sel' : ''}" data-c="${k}"><span class="e">${e}</span>${t('cat_' + k)}</div>`).join('');
   document.querySelectorAll('.tile').forEach(x => x.onclick = () => { repCat = x.dataset.c; renderReport(); });
 }
-$('btnRep').onclick = async () => {
-  if (!repCat) { $('repRes').innerHTML = `<p class="small" style="margin-top:10px">👆 ${t('pickType')}</p>`; return; }
-  const f = await takePhoto(); if (!f) return;
+$('galRep').onclick = () => doRep(true);
+$('btnRep').onclick = () => doRep(false);
+async function doRep(gal) {
+  if (!repCat) { $('repRes').innerHTML = `<p class="small" style="margin-top:10px">${t('pickType')}</p>`; return; }
+  const f = await takePhoto(gal); if (!f) return;
   $('repRes').innerHTML = loading(t('locating'));
   try {
     const [, loc] = await Promise.all([loadToCanvas(f, $('cvRep')), getLocation()]);
@@ -564,8 +653,8 @@ $('btnRep').onclick = async () => {
     const maps = loc ? `https://maps.google.com/?q=${loc.lat},${loc.lng}` : 'location unavailable';
     const msg = `Kashta Clean report: ${type}${note ? ' - ' + note : ''}. Location: ${maps}. Time: ${new Date().toLocaleString()}`;
     st.reports.unshift({ time: Date.now(), type, note, lat: loc?.lat ?? '', lng: loc?.lng ?? '' }); save(); addXP(2);
-    $('repRes').innerHTML = `<div class="verdict v-ok" style="margin-top:14px">✅ ${t('repSaved')}</div><div style="height:12px"></div>
-      <button class="btn" id="btnShare">📤 ${t('share')}</button><p class="small" style="text-align:center">${t('shareHint')}</p>`;
+    $('repRes').innerHTML = `<div class="verdict v-ok" style="margin-top:14px">${t('repSaved')}</div><div style="height:12px"></div>
+      <button class="btn" id="btnShare">${ICON('send')}${t('share')}</button><p class="small" style="text-align:center">${t('shareHint')}</p>`;
     $('btnShare').onclick = async () => {
       try {
         if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ text: msg, files: [f] });
@@ -574,7 +663,7 @@ $('btnRep').onclick = async () => {
       } catch (e) {}
     };
   } catch (e) { $('repRes').innerHTML = `<p class="small">${t('error', { e: e.message })}</p>`; }
-};
+}
 
 /* ---------- league (simulated players for the prototype) ---------- */
 const TIERS = [0, 50, 150, 300], TIER_ICONS = ['🏜️', '🌴', '🦅', '🦪'];
@@ -600,7 +689,7 @@ function renderLeague() {
     if (i === 3) html += `<div style="height:1px"></div>`;
     if (i === players.length - 3) html += `<div class="zone down">⬇ ${t('demo')}</div>`;
     const medal = i < 3 ? `<div class="medal" style="background:${['var(--gold)', 'var(--silver)', 'var(--bronze)'][i]}">${i + 1}</div>` : `<div class="rk">${i + 1}</div>`;
-    html += `<div class="lbrow ${p.me ? 'me' : ''}" style="animation-delay:${i * 45}ms">${medal}<div class="av" style="background:${p.c}">${(p.n[0] || '?').toUpperCase()}</div><div class="nm">${p.n}${p.me ? ' ⭐' : ''}</div><div class="xp">${p.xp} XP</div></div>`;
+    html += `<div class="lbrow ${p.me ? 'me' : ''}" style="animation-delay:${i * 45}ms">${medal}<div class="av" style="background:${p.c}">${(p.n[0] || '?').toUpperCase()}</div><div class="nm">${p.n}</div><div class="xp">${p.xp} XP</div></div>`;
   });
   $('lb').innerHTML = html;
 }
@@ -662,11 +751,32 @@ $('btnReset').onclick = () => {
 function renderTop() { $('xpChip').textContent = st.xp; $('streakChip').textContent = streak(); }
 function renderAll() { renderTop(); renderHome(); renderReport(); renderLeague(); renderRewards(); renderProfile(); }
 
+/* ---------- display + accessibility ---------- */
+let prefs = S.get('prefs', { theme: 'light', large: false, contrast: false, simple: false, calm: false });
+const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+function applyPrefs() {
+  const h = document.documentElement;
+  const dark = prefs.theme === 'dark' || (prefs.theme === 'auto' && mq && mq.matches);
+  h.classList.toggle('dark', dark);
+  ['large', 'contrast', 'simple', 'calm'].forEach(k => h.classList.toggle(k, !!prefs[k]));
+  document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.theme === prefs.theme));
+  document.querySelectorAll('.sw[data-a]').forEach(b => b.classList.toggle('on', !!prefs[b.dataset.a]));
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0F1E21' : '#14353B';
+  if (prefs.simple && ['league', 'rewards'].includes(document.querySelector('#nav button.on')?.dataset.s)) go('home');
+}
+function setPref(k, v) { prefs[k] = v; S.set('prefs', prefs); applyPrefs(); }
+document.querySelectorAll('#themeSeg button').forEach(b => b.onclick = () => setPref('theme', b.dataset.theme));
+document.querySelectorAll('.sw[data-a]').forEach(b => b.onclick = () => setPref(b.dataset.a, !prefs[b.dataset.a]));
+if (mq && mq.addEventListener) mq.addEventListener('change', applyPrefs);
+$('setBtn').onclick = () => $('setSheet').classList.add('on');
+$('setClose').onclick = () => $('setSheet').classList.remove('on');
+$('setSheet').onclick = e => { if (e.target.id === 'setSheet') $('setSheet').classList.remove('on'); };
+
 /* ---------- welcome ---------- */
 if (!st.name) $('welcome').classList.add('on');
 $('btnStart').onclick = () => { st.name = $('welcomeName').value.trim() || t('you'); save(); $('welcome').classList.remove('on'); renderAll(); };
 
-applyLang();
+applyLang(); applyPrefs();
 </script>
 </body>
 </html>
