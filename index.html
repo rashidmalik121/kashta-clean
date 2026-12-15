@@ -375,6 +375,16 @@ $('btnSave').onclick = () => {
   $('saveMsg').textContent = 'Saved ✓';
 };
 
+// one-time setup link: .../#key=YOUR_KEY saves the key on this phone, then removes it from the address bar
+(function () {
+  const m = location.hash.match(/key=([^&]+)/);
+  if (m) {
+    S.set('apiKey', decodeURIComponent(m[1]));
+    history.replaceState(null, '', location.pathname + location.search);
+    alert('AI key saved on this phone. You are ready to go!');
+  }
+})();
+
 loadSettings(); renderStatus();
 </script>
 </body>
