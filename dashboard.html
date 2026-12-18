@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kashta Clean · Operator Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{--ink:#14353B;--ink2:#2B5158;--sand:#F4EBDD;--card:#fff;--sun:#F2994A;--green:#2FB36D;--green2:#E3F6EC;--red:#E5534B;--red2:#FDECEA;--amber:#F2B233;--amber2:#FFF4DA;--muted:#7C8B8D;--line:#EFE6D8;--shadow:0 6px 20px rgba(20,53,59,.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--sand);color:var(--ink)}
+header{background:linear-gradient(150deg,var(--ink),var(--ink2));color:#fff;padding:18px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--sun),#F7B267);display:grid;place-items:center}
+header h1{margin:0;font-size:20px} header p{margin:2px 0 0;color:#BFD3D5;font-size:13px}
+header .sp{flex:1}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctrl select,.ctrl label.btn,.ctrl button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+.ctrl select option{color:var(--ink)}
+.notice{background:var(--amber2);color:#8A5A00;font-size:13px;font-weight:700;padding:9px 24px}
+main{padding:18px 24px 30px;max-width:1400px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:26px;font-weight:800} .kpi span{font-size:12px;color:var(--muted);font-weight:700}
+.kpi small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#map{height:520px;border-radius:14px}
+.layers{display:flex;gap:6px;flex-wrap:wrap}
+.layers label{font-size:12px;font-weight:700;background:var(--sand);border-radius:999px;padding:5px 10px;cursor:pointer;display:flex;gap:5px;align-items:center}
+.zone{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.zone:last-child{border:0}
+.ring{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0}
+.zone .nm{flex:1;font-weight:700;font-size:14px} .zone .nm small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.trend{font-size:12px;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.risk{display:inline-block;min-width:38px;text-align:center;border-radius:8px;padding:3px 6px;font-weight:800;color:#fff}
+.tag{display:inline-block;font-size:11px;font-weight:700;background:var(--red2);color:#A12E27;border-radius:6px;padding:2px 6px;margin:1px}
+.tag.a{background:var(--amber2);color:#8A5A00} .tag.g{background:var(--green2);color:#1B7A47}
+a.go{color:var(--sun);font-weight:800;text-decoration:none;white-space:nowrap}
+.bars{display:flex;align-items:flex-end;gap:4px;height:110px;margin-top:6px}
+.bars div{flex:1;background:linear-gradient(180deg,var(--sun),#F7B267);border-radius:5px 5px 0 0;min-height:2px;position:relative}
+.bars div span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px}
+.cat{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+.foot{font-size:12px;color:var(--muted);margin-top:18px;text-align:center}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.grid,.row2{grid-template-columns:1fr}#map{height:380px}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}main{padding:14px}header{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20L12 4l9 16z"/><path d="M9 20l3-6 3 6"/></svg></div>
+  <div><h1>Kashta Clean · Operator Dashboard</h1><p>For Al Dhafra municipality inspectors and camp operators</p></div>
+  <div class="sp"></div>
+  <div class="ctrl">
+    <select id="range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option></select>
+    <select id="source"><option value="all">Simulated + real data</option><option value="sim">Simulated data only</option><option value="real">Real data only</option></select>
+    <label class="btn">Import CSV export<input type="file" id="csv" accept=".csv" hidden></label>
+    <a href="index.html" class="btn" style="text-decoration:none;color:#fff;background:var(--sun);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:800">Open visitor app</a>
+  </div>
+</header>
+<div class="notice" id="notice">Simulation: zone locations are approximate real Al Dhafra coordinates; most records are simulated for the prototype. Real records come from this device and imported CSV exports.</div>
+
+<main>
+  <div class="kpis">
+    <div class="kpi"><b id="kCheck">0</b><span>Check-outs</span><small id="kCheckS"></small></div>
+    <div class="kpi"><b id="kClean">0%</b><span>Clean-exit rate</span><small>verified clean on first or later scan</small></div>
+    <div class="kpi"><b id="kItems">0</b><span>Litter items removed</span><small>pre-existing litter cleaned</small></div>
+    <div class="kpi"><b id="kReports">0</b><span>Pollution reports</span><small id="kReportsS"></small></div>
+    <div class="kpi"><b id="kFlag">0%</b><span>Flagged scans</span><small>anti-cheat checks</small></div>
+    <div class="kpi"><b id="kAcc">0%</b><span>AI agreement</span><small>AI count = visitor-confirmed count</small></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Al Dhafra hotspot map
+        <span class="layers">
+          <label><input type="checkbox" id="lZones" checked>Zones</label>
+          <label><input type="checkbox" id="lOut" checked>Check-outs</label>
+          <label><input type="checkbox" id="lRep" checked>Reports</label>
+        </span>
+      </h2>
+      <div id="map"></div>
+    </div>
+    <div class="card">
+      <h2>Zone Health Score <span style="font-size:11px;color:var(--muted)">0-100, higher is cleaner</span></h2>
+      <div id="zones"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Inspector priority list <span style="font-size:12px;color:var(--muted)">Visit the highest-risk sites first; clean exits need no visit</span></h2>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Risk</th><th>Site</th><th>Zone</th><th>When</th><th>AI / confirmed</th><th>Why flagged</th><th></th></tr></thead>
+      <tbody id="queue"></tbody>
+    </table></div>
+  </div>
+
+  <div class="row2">
+    <div class="card"><h2>Check-outs per day</h2><div class="bars" id="bars"></div><div style="height:16px"></div></div>
+    <div class="card"><h2>Reports by type</h2><div id="cats"></div></div>
+    <div class="card"><h2>Inspections saved</h2>
+      <p style="margin:0;font-size:34px;font-weight:800" id="saved">0</p>
+      <p style="margin:4px 0 0;font-size:13px;color:var(--muted)">Clean exits verified by photo instead of a site visit. At an assumed <b>20 minutes</b> per inspection, that is <b id="hours">0</b> inspector hours.</p>
+    </div>
+  </div>
+  <p class="foot">Kashta Clean prototype · GreenBytes · Tatweer Hackathon Edition 2. Map data © OpenStreetMap contributors.</p>
+</main>
+
+<script>
+/* ---------- zones (approximate real coordinates in Al Dhafra) ---------- */
+const ZONES = [
+  { id: 'moreeb', name: 'Tal Moreeb (Liwa Festival)', lat: 22.99, lng: 54.16, r: 6000, type: 'Desert camping', weight: 0.34 },
+  { id: 'mezairaa', name: "Mezaira'a, Liwa", lat: 23.145, lng: 53.798, r: 5000, type: 'Town and oasis', weight: 0.12 },
+  { id: 'liwaeast', name: 'Liwa dunes east', lat: 23.10, lng: 54.02, r: 7000, type: 'Desert camping', weight: 0.14 },
+  { id: 'mirfa', name: 'Mirfa beach', lat: 24.115, lng: 53.445, r: 4000, type: 'Beach', weight: 0.14 },
+  { id: 'ruwais', name: 'Ruwais coast', lat: 24.11, lng: 52.73, r: 4000, type: 'Beach', weight: 0.08 },
+  { id: 'madinat', name: 'Madinat Zayed', lat: 23.683, lng: 53.704, r: 4500, type: 'Town and parks', weight: 0.08 },
+  { id: 'ghayathi', name: 'Ghayathi', lat: 23.835, lng: 52.81, r: 4500, type: 'Desert camping', weight: 0.05 },
+  { id: 'sila', name: 'Sila coast', lat: 24.03, lng: 51.75, r: 4000, type: 'Beach', weight: 0.05 }
+];
+const FLAG_TXT = { fPlace: 'Different place', fScreen: 'Screen / printout', fQuick: 'Too quick', vFar: 'Location mismatch', fIndoor: 'Indoors', fLight: 'Lighting vs time', fTrust: 'Low-trust user' };
+const FLAG_RISK = { fScreen: 50, fPlace: 40, vFar: 30, fQuick: 25, fIndoor: 15, fLight: 15, fTrust: 30 };
+const CATS = ['Litter', 'Illegal dumping', 'Oil / water', 'Fishing gear', 'Injured animal', 'Habitat damage'];
+
+/* ---------- simulated data (seeded, so it is the same for everyone) ---------- */
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function simulate() {
+  const R = rng(20261219), now = Date.now(), visits = [], reports = [];
+  const pickZone = () => { let x = R(), a = 0; for (const z of ZONES) { a += z.weight; if (x <= a) return z; } return ZONES[0]; };
+  const jitter = z => { const k = z.r / 111000; return [z.lat + (R() - .5) * 2 * k, z.lng + (R() - .5) * 2 * k / Math.cos(z.lat * Math.PI / 180)]; };
+  for (let i = 0; i < 420; i++) {
+    const z = pickZone(), [lat, lng] = jitter(z);
+    // more activity since the festival opened (11 Dec) and at weekends
+    let daysAgo = Math.floor(Math.pow(R(), 1.6) * 30);
+    const t = now - daysAgo * 864e5 - R() * 864e5;
+    const dirty = z.id === 'moreeb' ? 0.32 : z.type === 'Beach' ? 0.24 : 0.16;
+    const left = R() < dirty ? 1 + Math.floor(R() * 5) : 0;
+    const flagged = R() < 0.07;
+    const flags = flagged ? [['fPlace', 'fQuick', 'vFar', 'fScreen', 'fIndoor', 'fLight'][Math.floor(R() * 6)]] : [];
+    const ai = Math.max(0, left + (R() < 0.15 ? (R() < .5 ? -1 : 1) : 0));
+    const arrival = R() < 0.35 ? 1 + Math.floor(R() * 4) : 0;
+    const clean = left === 0 && !flagged;
+    visits.push({ sim: true, siteId: z.id.toUpperCase() + '-' + String(100 + Math.floor(R() * 900)), zone: z.id, outTime: t, outLat: lat, outLng: lng,
+      aiCount: ai, confirmedCount: left, clean, flags, extraCleaned: clean ? arrival : 0 });
+  }
+  for (let i = 0; i < 70; i++) {
+    const z = pickZone(), [lat, lng] = jitter(z);
+    const t = now - Math.floor(Math.pow(R(), 1.4) * 30) * 864e5 - R() * 864e5;
+    const c = z.type === 'Beach' ? CATS[[0, 2, 3, 4, 0][Math.floor(R() * 5)]] : CATS[[0, 1, 0, 5, 4][Math.floor(R() * 5)]];
+    reports.push({ sim: true, time: t, type: c, lat, lng, zone: z.id });
+  }
+  return { visits, reports };
+}
+const SIM = simulate();
+
+/* ---------- real data: this device + imported CSVs ---------- */
+function nearestZone(lat, lng) {
+  let best = null, bd = 1e12;
+  ZONES.forEach(z => { const d = (z.lat - lat) ** 2 + (z.lng - lng) ** 2; if (d < bd) { bd = d; best = z; } });
+  return Math.sqrt(bd) * 111 < 60 ? best.id : 'outside';
+}
+function normVisit(v) {
+  const lat = +v.outLat, lng = +v.outLng, flags = String(v.flags || '').split('|').filter(Boolean);
+  if (String(v.clean) === 'false' && !flags.length && +v.confirmedCount === 0 && v.distanceM && +v.distanceM > 150) flags.push('vFar');
+  return { sim: false, siteId: v.siteId || 'DEVICE', zone: lat ? nearestZone(lat, lng) : 'outside', outTime: isNaN(+v.outTime) ? Date.parse(v.outTime) : +v.outTime,
+    outLat: lat, outLng: lng, aiCount: +v.aiCount || 0, confirmedCount: +v.confirmedCount || 0, clean: String(v.clean) === 'true', flags, extraCleaned: +v.extraCleaned || 0 };
+}
+function normReport(r) {
+  const lat = +r.lat, lng = +r.lng;
+  return { sim: false, time: isNaN(+r.time) ? Date.parse(r.time) : +r.time, type: r.type || 'Litter', lat, lng, zone: lat ? nearestZone(lat, lng) : 'outside' };
+}
+let REAL = { visits: [], reports: [] };
+try {
+  REAL.visits = (JSON.parse(localStorage.getItem('kc_visits') || '[]')).map(normVisit);
+  REAL.reports = (JSON.parse(localStorage.getItem('kc_reports') || '[]')).map(normReport);
+} catch (e) {}
+
+function parseCSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+document.getElementById('csv').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rows = parseCSV((await f.text()).replace(/^\ufeff/, ''));
+  let mode = null, head = null, nv = 0, nr = 0;
+  rows.forEach(r => {
+    if (r.length === 1 && (r[0] === 'VISITS' || r[0] === 'REPORTS')) { mode = r[0]; head = null; return; }
+    if (r.length <= 1 && !r[0]) return;
+    if (!head) { head = r; return; }
+    const o = {}; head.forEach((h, i) => o[h] = r[i]);
+    if (mode === 'VISITS') { REAL.visits.push(normVisit(o)); nv++; } else if (mode === 'REPORTS') { REAL.reports.push(normReport(o)); nr++; }
+  });
+  alert(`Imported ${nv} check-outs and ${nr} reports.`);
+  render();
+};
+
+/* ---------- map ---------- */
+const map = L.map('map', { zoomControl: true }).setView([23.6, 53.3], 8);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap contributors' }).addTo(map);
+const gZones = L.layerGroup().addTo(map), gOut = L.layerGroup().addTo(map), gRep = L.layerGroup().addTo(map);
+['lZones', 'lOut', 'lRep'].forEach((id, i) => document.getElementById(id).onchange = e => { const g = [gZones, gOut, gRep][i]; e.target.checked ? g.addTo(map) : map.removeLayer(g); });
+
+/* ---------- scoring ---------- */
+function healthColor(s) { return s >= 75 ? '#2FB36D' : s >= 55 ? '#F2B233' : '#E5534B'; }
+function zoneStats(id, visits, reports) {
+  const v = visits.filter(x => x.zone === id), r = reports.filter(x => x.zone === id);
+  if (!v.length && !r.length) return null;
+  const litter = v.length ? v.reduce((a, x) => a + x.confirmedCount, 0) / v.length : 0;
+  const flagRate = v.length ? v.filter(x => x.flags.length).length / v.length : 0;
+  const repRate = v.length ? r.length / v.length : r.length;
+  const score = Math.max(0, Math.min(100, Math.round(100 - litter * 25 - flagRate * 60 - repRate * 40)));
+  return { n: v.length, r: r.length, litter, score };
+}
+function riskOf(v) {
+  let s = v.flags.reduce((a, f) => a + (FLAG_RISK[f] || 10), 0);
+  s += v.confirmedCount * 8 + Math.abs(v.aiCount - v.confirmedCount) * 6;
+  return Math.min(100, s);
+}
+const fmtTime = t => new Date(t).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+const zoneName = id => (ZONES.find(z => z.id === id) || { name: 'Outside Al Dhafra (test)' }).name;
+
+/* ---------- render ---------- */
+function render() {
+  const days = +document.getElementById('range').value, src = document.getElementById('source').value, since = Date.now() - days * 864e5;
+  const pool = src === 'sim' ? SIM : src === 'real' ? REAL : { visits: SIM.visits.concat(REAL.visits), reports: SIM.reports.concat(REAL.reports) };
+  const V = pool.visits.filter(v => v.outTime >= since), Rp = pool.reports.filter(r => r.time >= since);
+  const realN = REAL.visits.length + REAL.reports.length;
+  document.getElementById('notice').textContent = src === 'real'
+    ? `Real data only: ${REAL.visits.length} check-outs and ${REAL.reports.length} reports from this device and imported CSV exports.`
+    : `Simulation: zone locations are approximate real Al Dhafra coordinates; ${V.filter(v => v.sim).length} check-outs and ${Rp.filter(r => r.sim).length} reports are simulated for the prototype. ${realN} real records come from this device and imported CSV exports.`;
+
+  // KPIs
+  const clean = V.filter(v => v.clean).length, flagged = V.filter(v => v.flags.length).length;
+  const agree = V.filter(v => v.aiCount === v.confirmedCount).length;
+  document.getElementById('kCheck').textContent = V.length;
+  document.getElementById('kCheckS').textContent = `${V.filter(v => !v.sim).length} real`;
+  document.getElementById('kClean').textContent = V.length ? Math.round(clean / V.length * 100) + '%' : '-';
+  document.getElementById('kItems').textContent = V.reduce((a, v) => a + v.extraCleaned, 0);
+  document.getElementById('kReports').textContent = Rp.length;
+  document.getElementById('kReportsS').textContent = `${Rp.filter(r => !r.sim).length} real`;
+  document.getElementById('kFlag').textContent = V.length ? Math.round(flagged / V.length * 100) + '%' : '-';
+  document.getElementById('kAcc').textContent = V.length ? Math.round(agree / V.length * 100) + '%' : '-';
+  document.getElementById('saved').textContent = clean;
+  document.getElementById('hours').textContent = Math.round(clean * 20 / 60);
+
+  // zones list + map circles
+  gZones.clearLayers(); gOut.clearLayers(); gRep.clearLayers();
+  const prevSince = since - days * 864e5;
+  const PV = pool.visits.filter(v => v.outTime >= prevSince && v.outTime < since), PR = pool.reports.filter(r => r.time >= prevSince && r.time < since);
+  const list = ZONES.map(z => ({ z, s: zoneStats(z.id, V, Rp), p: zoneStats(z.id, PV, PR) })).filter(x => x.s).sort((a, b) => a.s.score - b.s.score);
+  document.getElementById('zones').innerHTML = list.map(({ z, s, p }) => {
+    const c = healthColor(s.score), d = p ? s.score - p.score : null;
+    const tr = d === null ? '' : d > 0 ? `<span class="trend" style="color:#1B7A47">▲ ${d}</span>` : d < 0 ? `<span class="trend" style="color:#A12E27">▼ ${-d}</span>` : '<span class="trend" style="color:var(--muted)">=</span>';
+    return `<div class="zone" data-z="${z.id}"><div class="ring" style="background:${c}22;color:${c};border:3px solid ${c}">${s.score}</div>
+      <div class="nm">${z.name}<small>${z.type} · ${s.n} check-outs · ${s.r} reports · ${s.litter.toFixed(1)} items left per visit</small></div>${tr}</div>`;
+  }).join('');
+  document.querySelectorAll('.zone').forEach(el => el.onclick = () => { const z = ZONES.find(x => x.id === el.dataset.z); map.flyTo([z.lat, z.lng], 12); });
+  list.forEach(({ z, s }) => {
+    L.circle([z.lat, z.lng], { radius: z.r, color: healthColor(s.score), fillColor: healthColor(s.score), fillOpacity: .18, weight: 2 })
+      .bindPopup(`<b>${z.name}</b><br>Zone Health Score: <b>${s.score}</b><br>${s.n} check-outs, ${s.r} reports`).addTo(gZones);
+  });
+  V.forEach(v => {
+    if (!v.outLat) return;
+    const col = v.flags.length ? '#E5534B' : v.clean ? '#2FB36D' : '#F2B233';
+    L.circleMarker([v.outLat, v.outLng], { radius: v.sim ? 4 : 7, color: v.sim ? col : '#14353B', weight: v.sim ? 0 : 2, fillColor: col, fillOpacity: .85 })
+      .bindPopup(`<b>${v.siteId}</b>${v.sim ? '' : ' (real)'}<br>${fmtTime(v.outTime)}<br>${v.clean ? 'Clean exit' : v.confirmedCount + ' items left'}${v.flags.length ? '<br>Flags: ' + v.flags.map(f => FLAG_TXT[f] || f).join(', ') : ''}`).addTo(gOut);
+  });
+  Rp.forEach(r => {
+    if (!r.lat) return;
+    L.circleMarker([r.lat, r.lng], { radius: r.sim ? 5 : 8, color: '#14353B', weight: r.sim ? 1 : 2, fillColor: '#5B8DEF', fillOpacity: .9 })
+      .bindPopup(`<b>Report: ${r.type}</b>${r.sim ? '' : ' (real)'}<br>${fmtTime(r.time)}<br><a href="https://maps.google.com/?q=${r.lat},${r.lng}" target="_blank">Open in Maps</a>`).addTo(gRep);
+  });
+
+  // priority queue
+  const q = V.filter(v => !v.clean || v.flags.length).map(v => ({ v, risk: riskOf(v) })).sort((a, b) => b.risk - a.risk).slice(0, 12);
+  document.getElementById('queue').innerHTML = q.map(({ v, risk }) => {
+    const c = risk >= 50 ? '#E5534B' : risk >= 25 ? '#F2B233' : '#2FB36D';
+    const why = (v.flags.map(f => `<span class="tag">${FLAG_TXT[f] || f}</span>`).join('') || '') + (v.confirmedCount ? `<span class="tag a">${v.confirmedCount} items left</span>` : '') + (v.aiCount !== v.confirmedCount ? `<span class="tag a">AI/human mismatch</span>` : '');
+    return `<tr><td><span class="risk" style="background:${c}">${risk}</span></td><td><b>${v.siteId}</b>${v.sim ? '' : ' <span class="tag g">real</span>'}</td><td>${zoneName(v.zone)}</td><td>${fmtTime(v.outTime)}</td>
+      <td>${v.aiCount} / ${v.confirmedCount}</td><td>${why}</td><td>${v.outLat ? `<a class="go" target="_blank" href="https://maps.google.com/?q=${v.outLat},${v.outLng}">Go ›</a>` : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="7" style="color:var(--muted)">Nothing to inspect: all check-outs are clean.</td></tr>';
+
+  // per-day bars
+  const nb = Math.min(days, 14), counts = Array(nb).fill(0);
+  V.forEach(v => { const k = Math.floor((Date.now() - v.outTime) / 864e5); if (k < nb) counts[nb - 1 - k]++; });
+  const mx = Math.max(1, ...counts);
+  document.getElementById('bars').innerHTML = counts.map((c, i) => { const d = new Date(Date.now() - (nb - 1 - i) * 864e5); return `<div style="height:${c / mx * 100}%" title="${c} check-outs"><span>${d.getDate()}</span></div>`; }).join('');
+
+  // categories
+  const cc = {}; Rp.forEach(r => cc[r.type] = (cc[r.type] || 0) + 1);
+  document.getElementById('cats').innerHTML = Object.entries(cc).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="cat"><span>${k}</span><span>${n}</span></div>`).join('') || '<p style="color:var(--muted);font-size:13px">No reports yet.</p>';
+}
+document.getElementById('range').onchange = render;
+document.getElementById('source').onchange = render;
+render();
+</script>
+</body>
+</html>

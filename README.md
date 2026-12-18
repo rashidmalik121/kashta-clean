@@ -8,7 +8,7 @@ An AI-verified clean check-out for campsites and beaches in Al Dhafra, Abu Dhabi
 
 > Tatweer Hackathon Edition 2 · Track 1: Environment, "Protecting Al Dhafra's water and nature"
 
-**Live demo:** [https://rashidmalik121.github.io/kashta-clean/](https://rashidmalik121.github.io/kashta-clean/) · **Video:** [Watch the demo](https://youtube.com/shorts/1FPrnoXB8r0) · **Testing record:** [TESTING.md](TESTING.md)
+**Live demo:** [https://rashidmalik121.github.io/kashta-clean/](https://rashidmalik121.github.io/kashta-clean/) · **Video:** [Watch the demo](https://youtube.com/shorts/1FPrnoXB8r0) · **Operator dashboard:** [dashboard.html](https://rashidmalik121.github.io/kashta-clean/dashboard.html) · **Testing record:** [TESTING.md](TESTING.md)
 
 **First user tests (15 Dec 2026):** 2 testers, 13 litter items, AI detected 11 (85%), and both testers said they would use it and recommend it.
 
@@ -54,6 +54,7 @@ The site or permit ID in the app is simulated for now; linking it to real permit
 |---|---|
 | **Check in:** photo, GPS and time; AI notes litter already at the spot | ✅ Working |
 | **Check out:** AI detects each litter item and draws a box around it | ✅ Working |
+| **Anti-cheating:** live camera, same-spot check, screen detection, server time, minimum stay, daily cap, trust score | ✅ Working |
 | **Human confirmation:** visitor corrects the AI count with +/−, which also measures AI accuracy | ✅ Working |
 | **Clean Exit Score** (0 to 100) with animated ring; location must match check-in (150 m) | ✅ Working |
 | **XP:** clean exit +10, each pre-existing litter item cleaned +2, each report +2; daily streak | ✅ Working |
@@ -63,6 +64,7 @@ The site or permit ID in the app is simulated for now; linking it to real permit
 | **English and Arabic**, full right-to-left layout | ✅ Working |
 | **Accessibility:** dark mode, larger text, high contrast, simple mode, reduce motion | ✅ Working |
 | **Data export (CSV)** for proof: AI count vs confirmed count, scores, locations | ✅ Working |
+| **Operator dashboard:** Al Dhafra hotspot map, Zone Health Score per area with weekly trend, inspector priority list ranked by risk, inspections saved, reports by type, CSV import of visitor exports | ✅ Working (simulated records + real device data) |
 
 **Simulation notice:** site or permit IDs, league opponents and partner vouchers are simulated for the prototype. Testing took place outside Al Dhafra, as the hackathon rules allow.
 
@@ -83,11 +85,35 @@ flowchart LR
 2. The Worker adds the secret API key and asks Google Gemini to find litter and return a bounding box for each item.
 3. The app draws the boxes, the visitor confirms the count, and the score, XP and location check are calculated on the phone.
 
+### Operator dashboard
+
+The [operator dashboard](dashboard.html) turns visitor scans into decisions for Al Dhafra Municipality inspectors and camp operators:
+
+- **Hotspot map** of check-outs, reports and zones (Tal Moreeb, Liwa, Mirfa, Ruwais, Madinat Zayed, Ghayathi, Sila).
+- **Zone Health Score (0-100)** per area, from litter left per visit, flagged scans and report density, with a weekly trend.
+- **Inspector priority list:** only flagged or dirty check-outs, ranked by risk, each with a "Go" link to the location. Clean exits need no visit.
+- **Inspections saved:** clean exits verified by photo instead of a site visit.
+
+Simulation notice: zone locations are approximate real coordinates and most dashboard records are simulated; real records come from the device and from imported CSV exports.
+
 ### Built-in anti-cheating
 
-- Camera capture with automatic GPS and time stamp (gallery upload exists only for testing and is labelled TEST).
-- Check-out must be within 150 m of check-in, or it is flagged for inspection.
-- XP only for a verified clean exit; human confirmation is recorded next to the AI count.
+| Layer | What it does |
+|---|---|
+| **Live in-app camera** | Photos are taken inside the app; gallery upload is blocked (only available in a labelled Test / judge mode) |
+| **Before/after at the same spot** | AI compares the check-out photo with the check-in photo and flags a different place |
+| **Screen and printout detection** | AI flags photos of a monitor, phone screen or printed picture |
+| **Scene checks** | AI flags indoor photos and lighting that doesn't match the time of day (e.g. daylight at 2 am) |
+| **Trusted server time** | Our Cloudflare Worker stamps every scan with server time, so changing the phone's clock doesn't help |
+| **Minimum stay** | Check-out within 20 minutes of check-in is flagged |
+| **Location match** | Check-out more than 150 m from check-in is flagged |
+| **Daily XP cap and repeat-spot halving** | Max 60 XP a day; a second clean-up at the same spot on the same day earns half |
+| **Trust score** | Each flagged photo costs 15 trust points; below 50, XP is paused for review |
+| **Human confirmation** | The visitor's count is stored next to the AI count for audits |
+
+Flagged scans earn no XP. **Phase 2 (native app):** device attestation (Play Integrity / App Attest), hardware-signed captures, mock-GPS blocking, duplicate-photo detection and a server-side points ledger.
+
+**For judges:** on a laptop, open **Me → Advanced settings → Test / judge mode** to upload photos from your computer. Time and place rules are relaxed in this mode; screen detection still applies.
 
 ### Security and cost controls
 
@@ -110,14 +136,35 @@ No build step: the whole app is one `index.html` file.
 
 ---
 
+## Scaling plan and business model
+
+Kashta Clean grows the way coalition loyalty programmes do: **more partners make rewards more valuable, which brings more users, which attracts more partners.**
+
+| Stage | Scope | Who pays for rewards and running costs |
+|---|---|---|
+| **1. Pilot (now)** | Al Dhafra camps, beaches and Liwa Festival areas | 2-3 local partners (cafés, camping shops, camp operators) giving vouchers |
+| **2. Al Dhafra-wide** | Any public space in Al Dhafra: parks, wadis, roadsides, festival grounds | Municipality sponsorship for the operator dashboard, plus more partners |
+| **3. UAE network** | Every emirate's camping zones, beaches and events | Brands, event organisers and, potentially, links with existing UAE loyalty programmes |
+
+**Why each side joins**
+
+- **Visitors:** rewards, league status, and (in camping zones) proof of a clean exit.
+- **Partners:** new customers and foot traffic, plus ESG/CSR reporting ("our customers removed X items of litter").
+- **Municipalities and authorities:** a live litter hotspot map, fewer site inspections, and verified pollution reports.
+- **Event organisers:** cleaner venues and lower clean-up costs.
+
+**Keeping it fair at scale:** as rewards gain real value, people may bring their own litter to "clean up". Kashta Clean rewards **clean exits** more than items collected, caps daily XP, halves repeat clean-ups at the same spot, tracks a trust score, and adds random spot-checks. The camping permit link becomes an optional module for camping zones, not a requirement.
+
+---
+
 ## Roadmap
 
 | Next | Why |
 |---|---|
-| **Inspector and operator dashboard:** check-outs ranked by risk (AI flags, location mismatch, reports, random 10% audits) | Sends inspectors only where they are needed |
-| **Al Dhafra hotspot map and Zone Health Score** | Shows municipalities which areas are getting worse |
+| **Live shared data** for the operator dashboard (Worker + database) instead of simulated records and CSV import | Real-time view for inspectors |
 | **Shareable "I left the desert cleaner" card** | Lets visitors post their before/after and spreads the habit |
 | **Real shared league** (Worker + database) and **real partner vouchers** with Al Dhafra businesses | Turns the simulated parts into a live system |
+| **Native app (Phase 2):** device attestation, hardware-signed captures, mock-GPS blocking, duplicate-photo detection, server-side points ledger | Bank-grade anti-cheating once rewards have real value |
 | **Guided 4-direction photos** and face blurring | Harder to cheat; protects privacy |
 | **Offline capture** with later upload | Weak signal in the desert |
 | **Pilot** with a Liwa camp operator or Al Dhafra Municipality, including a clean-exit link to permits and deposits | Real-world deployment |

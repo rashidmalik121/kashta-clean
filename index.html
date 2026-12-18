@@ -140,6 +140,19 @@ nav button.on .ic{background:#FFEBD9;transform:translateY(-2px)}
 .sheet-bg.on{display:flex;animation:fadeUp .25s ease}
 .sheet{background:var(--card);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
 .hidden{display:none!important}
+.cam{position:fixed;inset:0;z-index:90;background:#000;display:none;flex-direction:column}
+.cam.on{display:flex}
+.cam video{flex:1;width:100%;object-fit:cover;min-height:0}
+.camtip{position:absolute;top:calc(16px + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.cambar{display:flex;align-items:center;justify-content:space-between;padding:18px 28px calc(24px + env(safe-area-inset-bottom));background:#000}
+.shutter{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:var(--sun);cursor:pointer;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.shutter:active{transform:scale(.92)}
+.camx{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center;cursor:pointer}
+.flags{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.flag{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:12px;background:var(--amber2);color:#8A5A00}
+.flag.blk{background:var(--red2);color:#A12E27}
+.flag .i{width:16px;height:16px}
+.testbar{background:var(--amber2);color:#8A5A00;font-weight:800;font-size:13px;text-align:center;padding:8px;border-radius:12px;margin-bottom:10px}
 /* icons */
 .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .i.fill{fill:currentColor;stroke:none}
@@ -213,6 +226,7 @@ html.simple .btn{padding:20px;font-size:19px}
 <main>
   <!-- HOME -->
   <section class="screen on" id="s-home">
+    <div class="testbar hidden" id="testBanner" data-t="testBanner">Test mode is on: gallery photos allowed, rules relaxed</div>
     <div class="card hero">
       <h1 id="heroTitle"></h1>
       <p class="sub" id="heroSub"></p>
@@ -294,6 +308,7 @@ html.simple .btn{padding:20px;font-size:19px}
       <div class="stat"><b id="pItems">0</b><span data-t="statCleaned">Extra litter cleaned</span></div>
       <div class="stat"><b id="pReports">0</b><span data-t="statReports">Reports sent</span></div>
       <div class="stat"><b id="pStreak">0</b><span data-t="statStreak">Day streak</span></div>
+      <div class="stat" style="grid-column:1/-1"><b id="pTrust">100</b><span data-t="statTrust">Trust score (drops when a photo is flagged)</span></div>
     </div>
     <div class="card" style="margin-top:14px">
       <label class="l" style="margin-top:0" data-t="nameLabel">Your name on the leaderboard</label>
@@ -301,8 +316,10 @@ html.simple .btn{padding:20px;font-size:19px}
       <label class="l" data-t="langLabel">Language</label>
       <div class="seg"><button data-lang="en">English</button><button data-lang="ar">العربية</button></div>
     </div>
+    <a class="btn ghost" href="dashboard.html" style="margin-top:14px;text-decoration:none"><svg class="i"><use href="#i-pin"/></svg><span data-t="dashLink">Operator dashboard (demo)</span></a>
     <details>
       <summary data-t="advanced">Advanced settings</summary>
+      <div class="opt"><div><span data-t="testMode">Test / judge mode</span><small data-t="testModeD">Allows gallery photos and relaxes time and place rules</small></div><button class="sw" id="testSw"></button></div>
       <label class="l" data-t="keyLabel">Gemini API key (optional if the app has a server key)</label>
       <input class="input" id="keyIn" type="password" placeholder="AIza...">
       <label class="l" data-t="modelLabel">AI model</label>
@@ -356,6 +373,7 @@ html.simple .btn{padding:20px;font-size:19px}
   </div>
 </div>
 
+<div class="cam" id="cam"><video id="camV" autoplay playsinline muted></video><div class="camtip" data-t="camTip">Fit your whole spot in the frame</div><div class="cambar"><button class="camx" id="camX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><button class="shutter" id="camShot" aria-label="Take photo"></button><span style="width:48px"></span></div></div>
 <input type="file" accept="image/*" capture="environment" id="camera" class="hidden">
 <input type="file" accept="image/*" id="gallery" class="hidden">
 
@@ -400,6 +418,11 @@ const T = {
     navHome:'Kashta', navReport:'Report', navLeague:'League', navRewards:'Rewards', navProfile:'Me',
     welcomeTitle:'Welcome to Kashta Clean', welcomeSub:'Leave your spot clean, earn XP, climb the league and unlock rewards.',
     namePh:'Your name', start:"Let's go", noAI:'AI is not set up yet. Add a key in Me → Advanced settings.', error:'Something went wrong: {e}',
+    dashLink:'Operator dashboard (demo)', testMode:'Test / judge mode', testModeD:'Allows gallery photos and relaxes time and place rules', testBanner:'Test mode is on: gallery photos allowed, rules relaxed', testOnly:'allowed in test mode',
+    camTip:'Fit your whole spot in the frame', statTrust:'Trust score (drops when a photo is flagged)', flagged:'Flagged for review: no XP for this scan.',
+    fScreen:'Looks like a photo of a screen or printout', fIndoor:'Photo looks indoors, not at a campsite or beach', fLight:"Lighting doesn't match the time of day",
+    fPlace:"Doesn't look like the same spot as your check-in", fQuick:'Checked out too soon (minimum {m} minutes)', fTrust:'Account under review: too many flagged photos',
+    nRepeat:'Repeat clean-up at the same spot today: XP halved', nCap:'Daily XP limit reached ({n} XP)',
     restart:'Cancel check-in and start over', backupLabel:'Backup models (used if the main one is busy)',
     gallery:'Choose from gallery', display:'Display and accessibility', theme:'Theme', light:'Light', dark:'Dark', auto:'Auto',
     large:'Larger text', largeD:'Bigger text and buttons', contrast:'High contrast', contrastD:'Stronger colours and borders',
@@ -435,6 +458,11 @@ const T = {
     navHome:'كشتة', navReport:'بلاغ', navLeague:'الدوري', navRewards:'المكافآت', navProfile:'أنا',
     welcomeTitle:'أهلاً بك في كشتة نظيفة', welcomeSub:'اترك مكانك نظيفاً، اكسب النقاط، تقدّم في الدوري وافتح المكافآت.',
     namePh:'اسمك', start:'لنبدأ', noAI:'الذكاء الاصطناعي غير مُعدّ بعد. أضف مفتاحاً من أنا ← إعدادات متقدمة.', error:'حدث خطأ: {e}',
+    dashLink:'لوحة تحكم المشغّل (تجريبية)', testMode:'وضع الاختبار / التحكيم', testModeD:'يسمح بصور المعرض ويخفف قواعد الوقت والمكان', testBanner:'وضع الاختبار مفعّل: صور المعرض مسموحة والقواعد مخففة', testOnly:'مسموح في وضع الاختبار',
+    camTip:'اجعل مكانك بالكامل داخل الإطار', statTrust:'درجة الثقة (تنخفض عند الإبلاغ عن صورة)', flagged:'تم الإبلاغ للمراجعة: لا نقاط لهذا المسح.',
+    fScreen:'تبدو صورة لشاشة أو ورقة مطبوعة', fIndoor:'الصورة تبدو داخلية وليست في مخيم أو شاطئ', fLight:'الإضاءة لا تطابق وقت اليوم',
+    fPlace:'لا يبدو المكان نفسه الذي سجّلت وصولك فيه', fQuick:'تسجيل المغادرة مبكر جداً (الحد الأدنى {m} دقيقة)', fTrust:'الحساب قيد المراجعة: صور كثيرة تم الإبلاغ عنها',
+    nRepeat:'تنظيف متكرر في المكان نفسه اليوم: النقاط إلى النصف', nCap:'تم بلوغ الحد اليومي للنقاط ({n} نقطة)',
     restart:'إلغاء تسجيل الوصول والبدء من جديد', backupLabel:'نماذج احتياطية (تُستخدم إذا كان النموذج الرئيسي مشغولاً)',
     gallery:'اختر من المعرض', display:'العرض وسهولة الاستخدام', theme:'المظهر', light:'فاتح', dark:'داكن', auto:'تلقائي',
     large:'نص أكبر', largeD:'نص وأزرار أكبر', contrast:'تباين عالٍ', contrastD:'ألوان وحدود أوضح',
@@ -451,9 +479,9 @@ const S = {
 let st = {
   current: S.get('current', null), visits: S.get('visits', []), reports: S.get('reports', []),
   xp: S.get('xp', S.get('points', 0)), name: S.get('name', ''), lang: S.get('lang', 'en'),
-  redeemed: S.get('redeemed', []), days: S.get('days', [])
+  redeemed: S.get('redeemed', []), days: S.get('days', []), trust: S.get('trust', 100)
 };
-function save() { ['current','visits','reports','xp','name','lang','redeemed','days'].forEach(k => S.set(k, st[k])); }
+function save() { ['current','visits','reports','xp','name','lang','redeemed','days','trust'].forEach(k => S.set(k, st[k])); }
 const cfg = () => ({ key: S.get('apiKey', ''), model: S.get('model', DEFAULT_MODEL), maxDist: +S.get('maxDist', 150) });
 
 /* one-time setup link: .../#key=YOUR_KEY */
@@ -484,7 +512,6 @@ function go(s) {
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.s));
 
 /* ---------- helpers ---------- */
-function takePhoto(gal) { return new Promise(r => { const c = $(gal ? 'gallery' : 'camera'); c.value = ''; c.onchange = () => r(c.files[0] || null); c.click(); }); }
 function getLocation() {
   return new Promise(r => {
     if (!navigator.geolocation) return r(null);
@@ -550,11 +577,19 @@ function confetti() {
 }
 
 /* ---------- AI ---------- */
-const PROMPT = `You are checking whether an outdoor campsite or beach spot has been left clean.
-Find every visible piece of LITTER in this photo: human-made waste such as plastic bottles, cans, wrappers, bags, cups, food packaging, cigarette butts, bottle caps, paper, tissues, foil, broken glass, charcoal bags, fishing line or nets.
+/* ---------- AI prompt (litter + anti-cheat checks) ---------- */
+function buildPrompt(hasRef) {
+  return `You are verifying a photo for a litter clean-up app used at outdoor campsites and beaches.
+1) Find every visible piece of LITTER in the CURRENT photo: human-made waste such as plastic bottles, cans, wrappers, bags, cups, food packaging, cigarette butts, bottle caps, paper, tissues, foil, broken glass, charcoal bags, fishing line or nets.
 Do NOT count: sand, rocks, plants, shells, natural debris, or items clearly still in use (tents, chairs, coolers, rugs, vehicles, bags being carried).
-Return JSON only: {"count": <integer>, "items": [{"label": "<short English name>", "box_2d": [ymin, xmin, ymax, xmax]}]}
-Coordinates are normalized 0-1000. If there is no litter, return count 0 and an empty items list.`;
+2) Anti-cheat checks on the CURRENT photo:
+- "screen_or_print": true if it looks like a photo of a screen, monitor, phone display or printed picture (moire patterns, pixel grid, screen glare, bezels, paper edges), otherwise false.
+- "setting": "outdoor", "indoor" or "unclear".
+- "lighting": "daylight", "night", "artificial" or "unclear".
+${hasRef ? '- "same_place": true if the CURRENT photo shows the same spot as the REFERENCE photo (same ground, landmarks, objects or surroundings, allowing for litter removed and a slightly different angle), false if it is clearly a different place, null if you cannot tell.' : '- "same_place": null.'}
+Return JSON only: {"count": <integer>, "items": [{"label": "<short English name>", "box_2d": [ymin, xmin, ymax, xmax]}], "screen_or_print": <bool>, "setting": "<...>", "lighting": "<...>", "same_place": <bool or null>}
+Coordinates are normalized 0-1000 and refer to the CURRENT photo. If there is no litter, return count 0 and an empty items list.`;
+}
 
 async function callModel(model, body) {
   const c = cfg();
@@ -563,11 +598,12 @@ async function callModel(model, body) {
   throw new Error(t('noAI'));
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function analyse(b64) {
+async function analyse(b64, refB64) {
   const c = cfg();
-  const body = { contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
-    generationConfig: { responseMimeType: 'application/json', temperature: 0 } };
-  // main model first, then backups; retry busy models with a short wait
+  const parts = [{ text: buildPrompt(!!refB64) }];
+  if (refB64) parts.push({ text: 'REFERENCE photo (taken at check-in):' }, { inline_data: { mime_type: 'image/jpeg', data: refB64 } });
+  parts.push({ text: 'CURRENT photo to analyse:' }, { inline_data: { mime_type: 'image/jpeg', data: b64 } });
+  const body = { contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } };
   const models = [c.model, ...S.get('backups', DEFAULT_BACKUPS).split(',').map(x => x.trim()).filter(Boolean)]
     .filter((m, i, a) => a.indexOf(m) === i);
   let lastErr = 'AI request failed';
@@ -580,16 +616,79 @@ async function analyse(b64) {
         const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '{}';
         const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
         const items = Array.isArray(parsed.items) ? parsed.items : [];
-        return { count: Number.isInteger(parsed.count) ? parsed.count : items.length, items, model };
+        const st_ = +res.headers.get('X-Server-Time');
+        return { count: Number.isInteger(parsed.count) ? parsed.count : items.length, items, model,
+          screen: parsed.screen_or_print === true, setting: parsed.setting || 'unclear', lighting: parsed.lighting || 'unclear',
+          samePlace: typeof parsed.same_place === 'boolean' ? parsed.same_place : null,
+          serverTime: st_ > 0 ? st_ : null };
       }
       lastErr = data?.error?.message || ('HTTP ' + res.status);
       const busy = [429, 500, 503].includes(res.status) || /high demand|overloaded|unavailable|try again/i.test(lastErr);
-      if (res.status === 429 && /too many scans|busy/i.test(lastErr)) throw new Error(lastErr); // our own Worker limit
-      if (!busy) break;              // e.g. model not found: go to the next model
+      if (res.status === 429 && /too many scans|busy/i.test(lastErr)) throw new Error(lastErr);
+      if (!busy) break;
       await sleep(1500 * (attempt + 1));
     }
   }
   throw new Error(lastErr);
+}
+
+/* ---------- anti-cheat rules ---------- */
+const MIN_GAP_MIN = 20;      // minutes between check-in and check-out (production)
+const DAILY_XP_CAP = 60;     // max XP per day
+const TRUST_PENALTY = 15;    // trust lost per flagged attempt
+const isTest = () => !!S.get('testMode', false);
+function checkPhoto(ai, phase, extra = {}) {
+  const flags = [], test = isTest();
+  const when = new Date(ai.serverTime || Date.now()), h = when.getHours();
+  if (ai.screen) flags.push({ k: 'fScreen', block: true });
+  if (ai.setting === 'indoor') flags.push({ k: 'fIndoor', block: !test });
+  if ((ai.lighting === 'daylight' && (h >= 20 || h < 5)) || (ai.lighting === 'night' && h >= 9 && h < 16)) flags.push({ k: 'fLight', block: !test });
+  if (phase === 'out') {
+    if (ai.samePlace === false) flags.push({ k: 'fPlace', block: !test });
+    if (extra.gapMin !== null && extra.gapMin < MIN_GAP_MIN) flags.push({ k: 'fQuick', v: { m: MIN_GAP_MIN }, block: !test });
+    if (extra.distOk === false) flags.push({ k: 'vFar', block: true });
+  }
+  if ((st.trust ?? 100) < 50) flags.push({ k: 'fTrust', block: true });
+  return flags;
+}
+function flagList(flags) {
+  return flags.length ? `<div class="flags">${flags.map(f => `<div class="flag ${f.block ? 'blk' : ''}">${f.block ? ICON('x') : ICON('check')}<span>${t(f.k, f.v || {})}${f.block ? '' : ' · ' + t('testOnly')}</span></div>`).join('')}</div>` : '';
+}
+function todayXP() {
+  const d = new Date().toDateString();
+  return st.visits.filter(v => new Date(v.outTime).toDateString() === d).reduce((a, v) => a + (v.xp || 0), 0)
+       + st.reports.filter(r => new Date(r.time).toDateString() === d).reduce((a, r) => a + (r.xp ?? 2), 0);
+}
+function capXP(n) { return Math.max(0, Math.min(n, DAILY_XP_CAP - todayXP())); }
+
+/* ---------- live in-app camera ---------- */
+let camStream = null;
+function openCamera() {
+  return new Promise(async resolve => {
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false });
+    } catch (e) { return resolve('fallback'); }
+    const v = $('camV'); v.srcObject = camStream; $('cam').classList.add('on');
+    const close = file => { camStream.getTracks().forEach(tr => tr.stop()); camStream = null; $('cam').classList.remove('on'); resolve(file); };
+    $('camX').onclick = () => close(null);
+    $('camShot').onclick = () => {
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0);
+      c.toBlob(b => close(b ? new File([b], 'capture.jpg', { type: 'image/jpeg' }) : null), 'image/jpeg', 0.9);
+    };
+  });
+}
+async function takePhoto(gal) {
+  if (gal && isTest()) return pickFile('gallery');
+  if (navigator.mediaDevices?.getUserMedia) { const r = await openCamera(); if (r !== 'fallback') return r; }
+  return pickFile('camera');
+}
+function pickFile(id) { return new Promise(r => { const c = $(id); c.value = ''; c.onchange = () => r(c.files[0] || null); c.click(); }); }
+function thumb(canvas) {
+  const sc = Math.min(1, 512 / Math.max(canvas.width, canvas.height)), c = document.createElement('canvas');
+  c.width = Math.round(canvas.width * sc); c.height = Math.round(canvas.height * sc);
+  c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.75).split(',')[1];
 }
 
 /* ---------- home ---------- */
@@ -599,6 +698,8 @@ function renderHome() {
   $('heroSub').textContent = a ? t('heroActiveSub', { time: new Date(st.current.inTime).toLocaleTimeString(st.lang === 'ar' ? 'ar-AE' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) }) : t('heroIdleSub');
   $('st1').className = 'step ' + (a ? 'done' : 'now'); $('st2').className = 'step ' + (a ? 'now' : ''); $('st3').className = 'step';
   $('inCard').classList.toggle('hidden', a); $('outCard').classList.toggle('hidden', !a);
+  document.querySelectorAll('#galIn,#galOut,#galRep').forEach(b => b.classList.toggle('hidden', !isTest()));
+  $('testBanner').classList.toggle('hidden', !isTest());
 }
 
 const ICON = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
@@ -608,12 +709,19 @@ async function doIn(gal) {
   const f = await takePhoto(gal); if (!f) return;
   const out = $('inOut'); out.innerHTML = loading(t('checking'));
   try {
-    const b64 = await loadToCanvas(f, $('cvIn')); scanning('phIn', true);
-    const [loc, ai] = await Promise.all([getLocation(), analyse(b64).catch(e => ({ count: 0, items: [], err: e.message }))]);
+    const b64 = await loadToCanvas(f, $('cvIn')); const ref = thumb($('cvIn')); scanning('phIn', true);
+    const [loc, ai] = await Promise.all([getLocation(), analyse(b64)]);
     scanning('phIn', false); drawBoxes($('cvIn'), ai.items);
-    st.current = { siteId: $('siteId').value.trim(), inTime: Date.now(), inLoc: loc, inCount: ai.count }; save();
-    out.innerHTML = `<p class="small" style="margin-top:12px">${ai.err ? ai.err : t('checkedIn', { n: ai.count })}</p>`;
-    setTimeout(() => { $('phIn').style.display = 'none'; out.innerHTML = ''; renderHome(); }, 2600);
+    const flags = checkPhoto(ai, 'in'), blocked = flags.some(f => f.block);
+    if (blocked) {
+      st.trust = Math.max(0, (st.trust ?? 100) - TRUST_PENALTY); save(); renderTop();
+      out.innerHTML = `<div class="verdict v-bad" style="margin-top:12px">${t('flagged')}</div>${flagList(flags)}`;
+      return;
+    }
+    st.current = { siteId: $('siteId').value.trim(), inTime: Date.now(), inServerTime: ai.serverTime, inLoc: loc, inCount: ai.count, ref, inFlags: flags.map(f => f.k).join('|') };
+    save();
+    out.innerHTML = `<p class="small" style="margin-top:12px">${t('checkedIn', { n: ai.count })}</p>${flagList(flags)}`;
+    setTimeout(() => { $('phIn').style.display = 'none'; out.innerHTML = ''; renderHome(); }, flags.length ? 4500 : 2600);
   } catch (e) { scanning('phIn', false); out.innerHTML = `<p class="small">${t('error', { e: e.message })}</p>`; }
 }
 
@@ -624,40 +732,57 @@ async function doOut(gal) {
   const out = $('outRes'); out.innerHTML = loading(t('checking'));
   try {
     const b64 = await loadToCanvas(f, $('cvOut')); scanning('phOut', true);
-    const [loc, ai] = await Promise.all([getLocation(), analyse(b64)]);
+    const [loc, ai] = await Promise.all([getLocation(), analyse(b64, st.current.ref)]);
     scanning('phOut', false); drawBoxes($('cvOut'), ai.items);
     const d = distM(st.current.inLoc, loc), distOk = d === null || d <= cfg().maxDist;
+    const tIn = st.current.inServerTime || st.current.inTime, tOut = ai.serverTime || Date.now();
+    const gapMin = (tIn && tOut) ? (tOut - tIn) / 60000 : null;
+    const flags = checkPhoto(ai, 'out', { gapMin, distOk });
     let n = ai.count;
     out.innerHTML = `
       <h2 style="margin-top:16px">${t('aiFound', { n: ai.count })}</h2>
       <div class="pills">${ai.items.map((i, k) => `<span class="pill" style="animation-delay:${k * 60}ms">${i.label || 'litter'}</span>`).join('')}</div>
+      ${flagList(flags)}
       <p class="small" style="text-align:center;margin-bottom:0">${t('isCorrect')}</p>
       <div class="stepper"><button id="mn">−</button><b id="cnt">${n}</b><button id="pl">+</button></div>
       <p class="small" style="text-align:center">${d === null ? t('noLoc') : t('distance', { d })}</p>
       <button class="btn green" id="btnConf">${ICON('check')}${t('confirm')}</button>`;
     $('mn').onclick = () => { n = Math.max(0, n - 1); $('cnt').textContent = n; };
     $('pl').onclick = () => { n++; $('cnt').textContent = n; };
-    $('btnConf').onclick = () => finish(ai, loc, d, distOk, n);
+    $('btnConf').onclick = () => finish(ai, loc, d, flags, n, tOut);
   } catch (e) { scanning('phOut', false); out.innerHTML = `<p class="small">${t('error', { e: e.message })}</p>`; }
 }
 
-function finish(ai, loc, d, distOk, confirmed) {
-  const score = Math.max(0, 100 - confirmed * 20), clean = score >= 100 && distOk;
-  const v = !distOk ? ['v-warn', t('vFar')] : score >= 100 ? ['v-ok', t('vOk')] : score >= 60 ? ['v-warn', t('vWarn')] : ['v-bad', t('vBad')];
-  const extra = clean ? Math.min(10, st.current.inCount || 0) : 0, earned = clean ? 10 + extra * 2 : 0;
+function finish(ai, loc, d, flags, confirmed, tOut) {
+  const blocked = flags.some(f => f.block);
+  const score = Math.max(0, 100 - confirmed * 20), clean = score >= 100 && !blocked;
+  const v = blocked ? ['v-warn', t('flagged')] : score >= 100 ? ['v-ok', t('vOk')] : score >= 60 ? ['v-warn', t('vWarn')] : ['v-bad', t('vBad')];
+  const extra = clean ? Math.min(10, st.current.inCount || 0) : 0;
+  let earned = clean ? 10 + extra * 2 : 0, notes = [];
+  if (clean && loc) {
+    const today = new Date().toDateString();
+    const repeat = st.visits.some(x => x.clean && new Date(x.outTime).toDateString() === today && x.outLat !== '' && distM({ lat: +x.outLat, lng: +x.outLng }, loc) <= 150);
+    if (repeat) { earned = Math.round(earned / 2); notes.push(t('nRepeat')); }
+  }
+  if (clean) { const capped = capXP(earned); if (capped < earned) notes.push(t('nCap', { n: DAILY_XP_CAP })); earned = capped; }
+  if (blocked) st.trust = Math.max(0, (st.trust ?? 100) - TRUST_PENALTY);
   st.visits.unshift({ siteId: st.current.siteId, inTime: st.current.inTime, outTime: Date.now(),
+    inServerTime: st.current.inServerTime ? new Date(st.current.inServerTime).toISOString() : '', outServerTime: ai.serverTime ? new Date(ai.serverTime).toISOString() : '',
     inLat: st.current.inLoc?.lat ?? '', inLng: st.current.inLoc?.lng ?? '', outLat: loc?.lat ?? '', outLng: loc?.lng ?? '',
-    distanceM: d ?? '', arrivalItems: st.current.inCount, aiCount: ai.count, confirmedCount: confirmed, score, clean, extraCleaned: extra, xp: earned });
-  const color = score >= 100 ? '#2FB36D' : score >= 60 ? '#F2B233' : '#E5534B', C = 2 * Math.PI * 52;
+    distanceM: d ?? '', arrivalItems: st.current.inCount, aiCount: ai.count, confirmedCount: confirmed, score, clean, extraCleaned: extra, xp: earned,
+    samePlace: ai.samePlace, setting: ai.setting, lighting: ai.lighting, screen: ai.screen, flags: flags.map(f => f.k).join('|'), testMode: isTest(), model: ai.model });
+  const color = clean ? '#2FB36D' : score >= 60 ? '#F2B233' : '#E5534B', C = 2 * Math.PI * 52, shown = blocked ? 0 : score;
   $('outRes').innerHTML = `
     <div class="ringwrap"><svg class="ring" width="140" height="140"><circle class="bg" cx="70" cy="70" r="52"/><circle class="fg" id="fg" cx="70" cy="70" r="52" stroke="${color}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
       <div class="ringnum"><b id="sc">0</b><span>${t('scoreLabel')}</span></div></div>
     <div class="verdict ${v[0]}">${v[1]}</div>
-    ${extra ? `<p class="small" id="bonusLine" style="text-align:center">${t('bonus', { n: extra * 2 })}</p>` : ''}
+    ${blocked ? flagList(flags) : ''}
+    ${extra && clean ? `<p class="small" id="bonusLine" style="text-align:center">${t('bonus', { n: extra * 2 })}</p>` : ''}
+    ${notes.map(x => `<p class="small" style="text-align:center">${x}</p>`).join('')}
     <div style="height:14px"></div>
     <button class="btn ${clean ? 'dark' : ''}" id="btnNext">${clean ? t('done') : ICON('camera') + t('tryAgain')}</button>`;
-  requestAnimationFrame(() => { $('fg').style.strokeDashoffset = C * (1 - score / 100); countUp($('sc'), score); });
-  if (clean) { st.current = null; save(); addXP(earned); confetti(); } else save();
+  requestAnimationFrame(() => { $('fg').style.strokeDashoffset = C * (1 - shown / 100); countUp($('sc'), shown); });
+  if (clean) { st.current = null; save(); addXP(earned); confetti(); } else { save(); renderTop(); }
   $('btnNext').onclick = () => { $('phOut').style.display = 'none'; $('outRes').innerHTML = ''; if (clean) renderHome(); else $('btnOut').click(); };
 }
 
@@ -685,7 +810,8 @@ async function doRep(gal) {
     const type = T.en['cat_' + repCat], note = $('repNote').value.trim();
     const maps = loc ? `https://maps.google.com/?q=${loc.lat},${loc.lng}` : 'location unavailable';
     const msg = `Kashta Clean report: ${type}${note ? ' - ' + note : ''}. Location: ${maps}. Time: ${new Date().toLocaleString()}`;
-    st.reports.unshift({ time: Date.now(), type, note, lat: loc?.lat ?? '', lng: loc?.lng ?? '' }); save(); addXP(2);
+    const rx = (st.trust ?? 100) < 50 ? 0 : capXP(2);
+    st.reports.unshift({ time: Date.now(), type, note, lat: loc?.lat ?? '', lng: loc?.lng ?? '', xp: rx, testMode: isTest() }); save(); addXP(rx);
     $('repRes').innerHTML = `<div class="verdict v-ok" style="margin-top:14px">${t('repSaved')}</div><div style="height:12px"></div>
       <button class="btn" id="btnShare">${ICON('send')}${t('share')}</button><p class="small" style="text-align:center">${t('shareHint')}</p>`;
     $('btnShare').onclick = async () => {
@@ -758,10 +884,13 @@ function renderProfile() {
   $('pItems').textContent = st.visits.reduce((a, v) => a + (v.extraCleaned || 0), 0);
   $('pReports').textContent = st.reports.length;
   $('pStreak').textContent = streak();
+  $('pTrust').textContent = st.trust ?? 100;
+  $('testSw').classList.toggle('on', isTest());
   $('nameIn').value = st.name;
   const c = cfg(); $('keyIn').value = c.key; $('modelIn').value = c.model; $('distIn').value = c.maxDist; $('backIn').value = S.get('backups', DEFAULT_BACKUPS);
 }
 $('nameIn').onchange = () => { st.name = $('nameIn').value.trim(); save(); renderProfile(); };
+$('testSw').onclick = () => { S.set('testMode', !isTest()); $('testSw').classList.toggle('on', isTest()); renderHome(); };
 $('btnSave').onclick = () => {
   S.set('apiKey', $('keyIn').value.trim()); S.set('model', $('modelIn').value.trim() || DEFAULT_MODEL); S.set('maxDist', +$('distIn').value || 150); S.set('backups', $('backIn').value.trim() || DEFAULT_BACKUPS);
   $('btnSave').textContent = t('saved'); setTimeout(() => $('btnSave').textContent = t('save'), 1500);
@@ -777,7 +906,7 @@ $('btnExport').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'kashta-clean-data.csv'; a.click();
 };
 $('btnReset').onclick = () => {
-  if (confirm(t('resetQ'))) { st = { ...st, current: null, visits: [], reports: [], xp: 0, redeemed: [], days: [] }; save(); renderAll(); }
+  if (confirm(t('resetQ'))) { st = { ...st, current: null, visits: [], reports: [], xp: 0, redeemed: [], days: [], trust: 100 }; save(); renderAll(); }
 };
 
 /* ---------- top + render ---------- */
