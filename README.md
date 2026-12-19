@@ -105,7 +105,7 @@ Simulation notice: zone locations are approximate real coordinates and most dash
 | **Screen and printout detection** | AI flags photos of a monitor, phone screen or printed picture |
 | **Scene checks** | AI flags indoor photos and lighting that doesn't match the time of day (e.g. daylight at 2 am) |
 | **Trusted server time** | Our Cloudflare Worker stamps every scan with server time, so changing the phone's clock doesn't help |
-| **Minimum stay** | Check-out within 20 minutes of check-in is flagged |
+| **Minimum stay** | Check-out within 10 minutes of check-in is flagged |
 | **Location match** | Check-out more than 150 m from check-in is flagged |
 | **Daily XP cap and repeat-spot halving** | Max 60 XP a day; a second clean-up at the same spot on the same day earns half |
 | **Trust score** | Each flagged photo costs 15 trust points; below 50, XP is paused for review |

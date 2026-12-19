@@ -633,7 +633,7 @@ async function analyse(b64, refB64) {
 }
 
 /* ---------- anti-cheat rules ---------- */
-const MIN_GAP_MIN = 20;      // minutes between check-in and check-out (production)
+const MIN_GAP_MIN = 10;      // minutes between check-in and check-out (production)
 const DAILY_XP_CAP = 60;     // max XP per day
 const TRUST_PENALTY = 15;    // trust lost per flagged attempt
 const isTest = () => !!S.get('testMode', false);
